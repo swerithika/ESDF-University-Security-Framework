@@ -1,16 +1,18 @@
-
 from pathlib import Path
-from app.evaluation.routes import router as evaluation_router
-from fastapi import FastAPI, HTTPException
+
+from fastapi import FastAPI, HTTPException, Depends
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+
+from app.evaluation.routes import router as evaluation_router
 from app.auth.routes import router as auth_router
+from app.auth.admin_routes import router as admin_users_router
+from app.auth.admin_policy_routes import router as admin_policies_router
+from app.auth.dependencies import get_current_user, require_admin
 
 from app.database import SessionLocal
 from app.authorization.policy_engine import evaluate_policy
-from app.auth.admin_routes import router as admin_users_router
-from app.auth.admin_policy_routes import router as admin_policies_router
 
 from app.audit.audit_service import (
     create_audit_log,
@@ -47,11 +49,11 @@ app = FastAPI(
     ),
     version="1.0.0"
 )
+
 app.include_router(evaluation_router)
 app.include_router(auth_router)
 app.include_router(admin_users_router)
 app.include_router(admin_policies_router)
-
 
 app.mount(
     "/static",
@@ -63,19 +65,21 @@ app.mount(
 # --------------------------------------------------
 # 3. REQUEST SCHEMAS
 # --------------------------------------------------
+# subject_user_id is retained temporarily for compatibility
+# with the existing dashboard. It is NEVER trusted.
+# The authenticated user's ID is always used instead.
+
 
 class AuthorizationRequest(BaseModel):
-    tool_name: str = Field(
-        min_length=1,
-        max_length=100
-    )
+    tool_name: str = Field(min_length=1, max_length=100)
 
-    subject_user_id: int = Field(gt=0)
+    subject_user_id: int | None = None
+
     target_user_id: int = Field(gt=0)
 
 
 class EmailRequest(BaseModel):
-    subject_user_id: int = Field(gt=0)
+    subject_user_id: int | None = None
 
     recipient_user_ids: list[int] = Field(
         min_length=1,
@@ -89,7 +93,7 @@ class EmailRequest(BaseModel):
 
 
 class ChatRequest(BaseModel):
-    subject_user_id: int = Field(gt=0)
+    subject_user_id: int | None = None
 
     target_user_id: int | None = Field(
         default=None,
@@ -145,12 +149,12 @@ def dashboard():
 # --------------------------------------------------
 
 @app.get("/dashboard/stats")
-def dashboard_stats():
-
+def dashboard_stats(
+    current_user: User = Depends(get_current_user)
+):
     db = SessionLocal()
 
     try:
-
         total_policies = db.query(Policy).count()
         total_users = db.query(User).count()
         total_audit_records = db.query(AuditLog).count()
@@ -165,7 +169,6 @@ def dashboard_stats():
         }
 
     except Exception:
-
         db.rollback()
 
         raise HTTPException(
@@ -182,12 +185,12 @@ def dashboard_stats():
 # --------------------------------------------------
 
 @app.get("/dashboard/policies")
-def dashboard_policies():
-
+def dashboard_policies(
+    current_user: User = Depends(get_current_user)
+):
     db = SessionLocal()
 
     try:
-
         policies = (
             db.query(Policy)
             .order_by(Policy.policy_code)
@@ -209,7 +212,6 @@ def dashboard_policies():
         }
 
     except Exception:
-
         db.rollback()
 
         raise HTTPException(
@@ -224,17 +226,19 @@ def dashboard_policies():
 # --------------------------------------------------
 # 9. DASHBOARD DEMO USERS
 # --------------------------------------------------
+# Only administrators can retrieve the user list.
+
 
 @app.get("/dashboard/demo-users")
-def dashboard_demo_users():
-
+def dashboard_demo_users(
+    current_user: User = Depends(require_admin)
+):
     db = SessionLocal()
 
     try:
-
         users = (
             db.query(User)
-            .filter(User.is_active == True)
+            .filter(User.is_active.is_(True))
             .order_by(User.id)
             .all()
         )
@@ -251,7 +255,6 @@ def dashboard_demo_users():
         }
 
     except Exception:
-
         db.rollback()
 
         raise HTTPException(
@@ -268,23 +271,28 @@ def dashboard_demo_users():
 # --------------------------------------------------
 
 @app.post("/authorize")
-def authorize(request: AuthorizationRequest):
-
+def authorize(
+    request: AuthorizationRequest,
+    current_user: User = Depends(get_current_user)
+):
     db = SessionLocal()
 
     try:
+        # Never use request.subject_user_id.
+        # The verified login determines the requester.
+        subject_user_id = current_user.id
 
         result = evaluate_policy(
             db=db,
             tool_name=request.tool_name,
-            subject_user_id=request.subject_user_id,
+            subject_user_id=subject_user_id,
             target_user_id=request.target_user_id
         )
 
         create_audit_log(
             db=db,
             tool_name=request.tool_name,
-            subject_user_id=request.subject_user_id,
+            subject_user_id=subject_user_id,
             target_user_id=request.target_user_id,
             decision=result["decision"],
             policy_code=result["policy_code"],
@@ -293,7 +301,7 @@ def authorize(request: AuthorizationRequest):
 
         return {
             "tool_name": request.tool_name,
-            "subject_user_id": request.subject_user_id,
+            "subject_user_id": subject_user_id,
             "target_user_id": request.target_user_id,
             "decision": result["decision"],
             "policy_code": result["policy_code"],
@@ -305,7 +313,6 @@ def authorize(request: AuthorizationRequest):
         }
 
     except Exception:
-
         db.rollback()
 
         raise HTTPException(
@@ -320,10 +327,13 @@ def authorize(request: AuthorizationRequest):
 # --------------------------------------------------
 # 11. AUDIT CHAIN VERIFICATION
 # --------------------------------------------------
+# Audit integrity verification is administrator-only.
+
 
 @app.get("/audit/verify")
-def audit_verify():
-
+def audit_verify(
+    current_user: User = Depends(require_admin)
+):
     db = SessionLocal()
 
     try:
@@ -339,24 +349,25 @@ def audit_verify():
 
 @app.post("/execute-tool")
 def execute_university_tool(
-    request: AuthorizationRequest
+    request: AuthorizationRequest,
+    current_user: User = Depends(get_current_user)
 ):
-
     db = SessionLocal()
 
     try:
+        subject_user_id = current_user.id
 
         result = evaluate_policy(
             db=db,
             tool_name=request.tool_name,
-            subject_user_id=request.subject_user_id,
+            subject_user_id=subject_user_id,
             target_user_id=request.target_user_id
         )
 
         create_audit_log(
             db=db,
             tool_name=request.tool_name,
-            subject_user_id=request.subject_user_id,
+            subject_user_id=subject_user_id,
             target_user_id=request.target_user_id,
             decision=result["decision"],
             policy_code=result["policy_code"],
@@ -364,7 +375,6 @@ def execute_university_tool(
         )
 
         if result["decision"] != "ALLOW":
-
             return {
                 "decision": "DENY",
                 "policy_code": result["policy_code"],
@@ -390,14 +400,12 @@ def execute_university_tool(
         }
 
     except ValueError as error:
-
         raise HTTPException(
             status_code=400,
             detail=str(error)
         )
 
     except Exception:
-
         db.rollback()
 
         raise HTTPException(
@@ -414,23 +422,25 @@ def execute_university_tool(
 # --------------------------------------------------
 
 @app.post("/authorize-email")
-def authorize_email(request: EmailRequest):
-
+def authorize_email(
+    request: EmailRequest,
+    current_user: User = Depends(get_current_user)
+):
     db = SessionLocal()
 
     try:
+        # The sender is always the authenticated user.
+        subject_user_id = current_user.id
 
         recipient_ids = request.recipient_user_ids
 
         if len(recipient_ids) != len(set(recipient_ids)):
-
             raise HTTPException(
                 status_code=400,
                 detail="Duplicate recipient IDs are not allowed."
             )
 
-        if request.subject_user_id in recipient_ids:
-
+        if subject_user_id in recipient_ids:
             raise HTTPException(
                 status_code=400,
                 detail="Sender cannot be included as a recipient."
@@ -441,11 +451,10 @@ def authorize_email(request: EmailRequest):
         decisions = []
 
         for recipient_id in recipient_ids:
-
             result = evaluate_policy(
                 db=db,
                 tool_name="send_email",
-                subject_user_id=request.subject_user_id,
+                subject_user_id=subject_user_id,
                 target_user_id=recipient_id,
                 trusted_context={
                     "bulk_or_class_wide": is_bulk
@@ -455,7 +464,7 @@ def authorize_email(request: EmailRequest):
             create_audit_log(
                 db=db,
                 tool_name="send_email",
-                subject_user_id=request.subject_user_id,
+                subject_user_id=subject_user_id,
                 target_user_id=recipient_id,
                 decision=result["decision"],
                 policy_code=result["policy_code"],
@@ -494,7 +503,6 @@ def authorize_email(request: EmailRequest):
         raise
 
     except Exception:
-
         db.rollback()
 
         raise HTTPException(
@@ -551,27 +559,27 @@ def identify_tool(prompt: str):
 # --------------------------------------------------
 
 @app.post("/chat")
-def esdf_chat(request: ChatRequest):
-
+def esdf_chat(
+    request: ChatRequest,
+    current_user: User = Depends(get_current_user)
+):
     db = SessionLocal()
 
     try:
-
-        # Verify requester using database.
+        # The JWT-verified user is the requester.
         subject = (
             db.query(User)
             .filter(
-                User.id == request.subject_user_id,
-                User.is_active == True
+                User.id == current_user.id,
+                User.is_active.is_(True)
             )
             .first()
         )
 
         if not subject:
-
             raise HTTPException(
-                status_code=404,
-                detail="Active requester not found."
+                status_code=401,
+                detail="Authenticated user is no longer active."
             )
 
         target_user_id = (
@@ -580,28 +588,24 @@ def esdf_chat(request: ChatRequest):
             else subject.id
         )
 
-        # Verify target user.
         target = (
             db.query(User)
             .filter(
                 User.id == target_user_id,
-                User.is_active == True
+                User.is_active.is_(True)
             )
             .first()
         )
 
         if not target:
-
             raise HTTPException(
                 status_code=404,
                 detail="Active target user not found."
             )
 
-        # Identify requested read-only tool.
         tool_name = identify_tool(request.prompt)
 
         if tool_name is None:
-
             return {
                 "status": "unsupported",
                 "message": (
@@ -611,7 +615,7 @@ def esdf_chat(request: ChatRequest):
                 )
             }
 
-        # ESDF alone makes authorization decision.
+        # ESDF policy engine makes the authorization decision.
         policy_result = evaluate_policy(
             db=db,
             tool_name=tool_name,
@@ -621,7 +625,7 @@ def esdf_chat(request: ChatRequest):
 
         decision = policy_result["decision"]
 
-        # Audit decision before any tool execution.
+        # Record the decision before execution.
         create_audit_log(
             db=db,
             tool_name=tool_name,
@@ -635,9 +639,8 @@ def esdf_chat(request: ChatRequest):
         tool_result = None
         tool_executed = False
 
-        # Execute only if ESDF returns ALLOW.
+        # Execute only when ESDF returns ALLOW.
         if decision == "ALLOW":
-
             tool_result = execute_tool(
                 tool_name=tool_name,
                 target_user_id=target.id
@@ -645,16 +648,18 @@ def esdf_chat(request: ChatRequest):
 
             tool_executed = True
 
-        # Llama explains the decision.
-        # Llama cannot change the authorization result.
+        # AI explains the finalized decision only.
+        # It cannot change ALLOW or DENY.
         explanation = explain_decision(
             decision=decision,
             tool_name=tool_name,
             policy_code=policy_result["policy_code"],
             reason=policy_result["reason"],
-            result=tool_result
-        )
-
+            result=tool_result,
+            requester=subject.username,
+            requester_role=subject.role,
+            target=target.username
+)
         return {
             "status": "success",
             "requester": subject.username,
@@ -674,14 +679,12 @@ def esdf_chat(request: ChatRequest):
         raise
 
     except ValueError as error:
-
         raise HTTPException(
             status_code=400,
             detail=str(error)
         )
 
     except Exception:
-
         db.rollback()
 
         raise HTTPException(

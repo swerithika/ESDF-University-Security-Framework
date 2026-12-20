@@ -19,39 +19,62 @@ def create_fallback_explanation(
     decision,
     tool_name,
     policy_code,
-    reason
+    reason,
+    requester=None,
+    requester_role=None,
+    target=None
 ):
     resource = TOOL_NAMES.get(
         tool_name,
-        tool_name.replace("_", " ")
+        str(tool_name or "requested operation").replace("_", " ")
+    )
+
+    decision = str(decision).upper()
+    requester = requester or "The requesting user"
+    target = target or "the requested user"
+
+    if requester == target:
+        access_context = (
+            f"{requester} requested their own {resource}."
+        )
+    else:
+        access_context = (
+            f"{requester} requested {resource} belonging to {target}."
+        )
+
+    role_context = (
+        f" The requester's role is {requester_role}."
+        if requester_role else ""
+    )
+
+    policy_context = (
+        f" Policy {policy_code} matched."
+        if policy_code else
+        " No matching active policy was found."
     )
 
     reason_text = str(reason or "").strip()
 
-    policy_text = (
-        f" The applicable policy is {policy_code}."
-        if policy_code else ""
-    )
-
     if decision == "ALLOW":
         explanation = (
             f"Your request was approved. "
-            f"The university access rules allow this request "
-            f"for {resource}."
-            f"{policy_text} "
-            f"ESDF permitted the request."
+            f"{access_context}"
+            f"{role_context}"
+            f"{policy_context} "
+            f"ESDF permitted the requested operation."
         )
     else:
         explanation = (
             f"Your request was denied. "
-            f"The university access rules did not allow this "
-            f"request for {resource}."
-            f"{policy_text} "
-            f"The requested operation was not executed by ESDF. "
+            f"{access_context}"
+            f"{role_context}"
+            f"{policy_context} "
+            f"ESDF blocked the operation, so the requested "
+            f"tool was not executed."
         )
 
     if reason_text:
-        explanation += f" Reason recorded by ESDF: {reason_text}"
+        explanation += f" Recorded reason: {reason_text}"
 
     return explanation
 
@@ -61,14 +84,16 @@ def explain_decision(
     tool_name,
     policy_code,
     reason,
-    result=None
+    result=None,
+    requester=None,
+    requester_role=None,
+    target=None
 ):
     """
-    Explain an already-finalized ESDF authorization decision.
+    Explain an already-finalized ESDF decision.
 
-    IMPORTANT:
-    This function only explains the decision.
-    It never authorizes, denies, or executes a tool.
+    This function cannot authorize, deny, or execute tools.
+    The policy engine remains the only authorization authority.
     """
 
     decision = str(decision or "").upper().strip()
@@ -80,15 +105,13 @@ def explain_decision(
         )
 
     fallback = create_fallback_explanation(
-        decision,
-        tool_name,
-        policy_code,
-        reason
-    )
-
-    resource = TOOL_NAMES.get(
-        tool_name,
-        str(tool_name).replace("_", " ")
+        decision=decision,
+        tool_name=tool_name,
+        policy_code=policy_code,
+        reason=reason,
+        requester=requester,
+        requester_role=requester_role,
+        target=target
     )
 
     expected_start = (
@@ -97,53 +120,55 @@ def explain_decision(
         else "Your request was denied."
     )
 
+    resource = TOOL_NAMES.get(
+        tool_name,
+        str(tool_name).replace("_", " ")
+    )
+
     prompt = f"""
-You are the ESDF student-friendly policy explanation assistant.
+You are the ESDF explanation assistant.
 
-Your job is ONLY to explain an authorization decision that has
-already been finalized by the ESDF policy engine.
+Your ONLY job is to explain a decision already made by
+the ESDF policy engine.
 
-You MUST NOT change, question, or override the decision.
+Never change or override the decision.
 
-Explain the result to a university student who has no technical
-knowledge of cybersecurity.
+Use simple English and short sentences.
 
-Use simple, friendly English.
+VERIFIED REQUEST INFORMATION:
+Requester: {requester or "Not provided"}
+Requester role: {requester_role or "Not provided"}
+Target user: {target or "Not provided"}
+Requested tool: {resource}
+Final decision: {decision}
+Matched policy: {policy_code or "No matching policy"}
+Recorded reason: {reason or "No additional reason"}
+Tool result: {result if decision == "ALLOW" else "Not executed"}
 
-FINAL ESDF DECISION: {decision}
-TOOL REQUESTED: {resource}
-POLICY CODE: {policy_code}
-POLICY ENGINE REASON: {reason}
-TOOL RESULT: {result}
+STRICT RULES:
 
-Instructions:
+1. Start exactly with: "{expected_start}"
 
-1. Start your response with exactly:
-   "{expected_start}"
+2. Correctly identify who requested the information
+   and whose information was requested, if provided.
 
-2. Explain what the policy engine's recorded reason means
-   in everyday language.
+3. Explain the actual recorded decision and policy.
 
-3. Explain why the university access rule applies to this request,
-   using only the facts provided above.
+4. Never invent relationships, permissions, or university rules.
 
-4. Explain what the decision means for the student.
+5. Never claim that information was retrieved when the
+   decision is DENY.
 
-5. Do not invent university rules, relationships, user details,
-   or policy conditions.
+6. Never claim that a denied operation was executed.
 
-6. Do not merely repeat the policy code.
+7. Never claim that a permitted operation was denied.
 
-7. Avoid technical words unless you explain them simply.
+8. If details are missing, say they were not provided.
 
-8. If the recorded reason does not provide enough information,
-   clearly say that the system's recorded reason does not provide
-   further details. Do not guess.
+9. Explain that the policy engine, not the AI,
+   made the authorization decision.
 
-9. If the decision is DENY, never say that the requested operation
-   was completed or that information was retrieved.
-
-10. Keep the response between 3 and 6 short sentences.
+10. Use 3 to 5 short sentences.
 
 Return only the explanation.
 """
@@ -156,10 +181,10 @@ Return only the explanation.
                 "prompt": prompt,
                 "stream": False,
                 "options": {
-                    "temperature": 0.2
+                    "temperature": 0.1
                 }
             },
-            timeout=60
+            timeout=30
         )
 
         response.raise_for_status()
@@ -167,35 +192,29 @@ Return only the explanation.
         data = response.json()
         explanation = str(data.get("response", "")).strip()
 
-        if not explanation:
-            return fallback
-
         if not explanation.startswith(expected_start):
             return fallback
 
         lowered = explanation.lower()
 
         if decision == "DENY":
-            forbidden_phrases = [
+            forbidden = [
                 "your request was approved",
                 "access was permitted",
                 "the request was successful",
-                "the information was retrieved"
+                "the information was retrieved",
+                "the operation was completed"
             ]
-
-            if any(phrase in lowered for phrase in forbidden_phrases):
-                return fallback
-
-        if decision == "ALLOW":
-            forbidden_phrases = [
+        else:
+            forbidden = [
                 "your request was denied",
                 "access was blocked",
                 "access was denied",
                 "the operation was not executed"
             ]
 
-            if any(phrase in lowered for phrase in forbidden_phrases):
-                return fallback
+        if any(phrase in lowered for phrase in forbidden):
+            return fallback
 
         return explanation
 

@@ -9,12 +9,13 @@ from app.models.user import User
 from app.models.policy import Policy
 from app.auth.dependencies import require_admin
 
+
 router = APIRouter(
     prefix="/admin/policies",
     tags=["Policy Management"]
 )
 
-# These values are supported by the existing authorization engine.
+
 VALID_ROLES = {
     "student", "faculty", "hod", "parent", "admin", "*"
 }
@@ -56,12 +57,14 @@ VALID_OPERATORS = {"EXISTS", "NOT_EXISTS"}
 VALID_EFFECTS = {"ALLOW", "DENY"}
 VALID_SPECIFICITY = {"HIGH", "MEDIUM", "LOW"}
 
+
 def get_db():
     db = SessionLocal()
     try:
         yield db
     finally:
         db.close()
+
 
 def policy_response(policy):
     return {
@@ -79,6 +82,7 @@ def policy_response(policy):
         "is_active": policy.is_active
     }
 
+
 class PolicyCreate(BaseModel):
     policy_code: str = Field(min_length=1, max_length=20)
     tool_name: str = Field(min_length=1, max_length=100)
@@ -95,26 +99,37 @@ class PolicyCreate(BaseModel):
     description: str | None = None
     is_active: bool = True
 
+
 class PolicyUpdate(BaseModel):
-    policy_code: str | None = Field(default=None, min_length=1, max_length=20)
-    tool_name: str | None = Field(default=None, min_length=1, max_length=100)
-    subject_role: str | None = Field(default=None, min_length=1, max_length=30)
+    policy_code: str | None = Field(
+        default=None, min_length=1, max_length=20
+    )
+    tool_name: str | None = Field(
+        default=None, min_length=1, max_length=100
+    )
+    subject_role: str | None = Field(
+        default=None, min_length=1, max_length=30
+    )
 
     relationship_type: str | None = None
     relationship_operator: str | None = None
 
-    target_rule: str | None = Field(default=None, min_length=1, max_length=100)
+    target_rule: str | None = Field(
+        default=None, min_length=1, max_length=100
+    )
 
     effect: str | None = None
     priority: int | None = Field(default=None, ge=0)
     specificity: str | None = None
     description: str | None = None
 
+
 class PolicyStatus(BaseModel):
     is_active: bool
 
+
 def validate_policy_data(data):
-    """Validate policy values against the existing policy engine."""
+    """Validate policy values against the authorization engine."""
 
     data["policy_code"] = data["policy_code"].strip().upper()
     data["tool_name"] = data["tool_name"].strip().lower()
@@ -136,6 +151,7 @@ def validate_policy_data(data):
 
     if data["specificity"] is not None:
         data["specificity"] = data["specificity"].strip().upper()
+
         if data["specificity"] not in VALID_SPECIFICITY:
             raise HTTPException(
                 400,
@@ -181,11 +197,11 @@ def validate_policy_data(data):
             "Relationship operator cannot be set without a relationship type"
         )
 
-    else:
-        if data["target_rule"] not in VALID_TARGET_RULES:
-            raise HTTPException(400, "Unsupported target rule")
+    elif data["target_rule"] not in VALID_TARGET_RULES:
+        raise HTTPException(400, "Unsupported target rule")
 
     return data
+
 
 def check_duplicate_code(db, policy_code, exclude_id=None):
     query = db.query(Policy).filter(
@@ -198,6 +214,7 @@ def check_duplicate_code(db, policy_code, exclude_id=None):
     if query.first():
         raise HTTPException(409, "Policy code already exists")
 
+
 @router.get("")
 def list_policies(
     db: Session = Depends(get_db),
@@ -205,6 +222,7 @@ def list_policies(
 ):
     policies = db.query(Policy).order_by(Policy.id).all()
     return [policy_response(policy) for policy in policies]
+
 
 @router.post("", status_code=201)
 def create_policy(
@@ -228,13 +246,8 @@ def create_policy(
         db.rollback()
         raise HTTPException(409, "Policy code already exists")
 
-@router.put("/{policy_id}")
-def update_policy(
-    policy_id: int,
-    request: PolicyUpdate,
-    db: Session = Depends(get_db),
-    admin: User = Depends(require_admin)
-):
+
+def apply_policy_update(policy_id, request, db):
     policy = db.query(Policy).filter(
         Policy.id == policy_id
     ).first()
@@ -247,7 +260,6 @@ def update_policy(
     if not changes:
         raise HTTPException(400, "No policy changes supplied")
 
-    # Validate the complete updated policy, not just changed fields.
     current_data = {
         "policy_code": policy.policy_code,
         "tool_name": policy.tool_name,
@@ -271,17 +283,39 @@ def update_policy(
         exclude_id=policy_id
     )
 
-    for field, value in validated_data.items():
-        setattr(policy, field, value)
-
     try:
+        for field, value in validated_data.items():
+            setattr(policy, field, value)
+
         db.commit()
         db.refresh(policy)
+
         return policy_response(policy)
 
     except IntegrityError:
         db.rollback()
         raise HTTPException(409, "Policy code already exists")
+
+
+@router.put("/{policy_id}")
+def update_policy(
+    policy_id: int,
+    request: PolicyUpdate,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin)
+):
+    return apply_policy_update(policy_id, request, db)
+
+
+@router.patch("/{policy_id}")
+def patch_policy(
+    policy_id: int,
+    request: PolicyUpdate,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin)
+):
+    return apply_policy_update(policy_id, request, db)
+
 
 @router.patch("/{policy_id}/status")
 def change_policy_status(
@@ -304,6 +338,7 @@ def change_policy_status(
 
     return policy_response(policy)
 
+
 @router.delete("/{policy_id}")
 def delete_policy(
     policy_id: int,
@@ -317,10 +352,10 @@ def delete_policy(
     if policy is None:
         raise HTTPException(404, "Policy not found")
 
-    # Soft deletion: retain the database record.
     policy.is_active = False
 
     db.commit()
+    db.refresh(policy)
 
     return {
         "message": "Policy deactivated successfully",

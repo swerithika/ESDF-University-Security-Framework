@@ -2,1654 +2,1932 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ESDF | Security Command Center</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESDF | Security Decision Framework</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#080d1b;
+  --sidebar:#0b1022;
+  --panel:#141d35;
+  --panel2:#1b2744;
+  --border:rgba(151,174,224,.16);
+  --blue:#638cff;
+  --blue2:#9bb5ff;
+  --purple:#b69cff;
+  --cyan:#55e2ed;
+  --green:#48d6a0;
+  --red:#ff7185;
+  --yellow:#f6c96b;
+  --text:#edf2ff;
+  --muted:#94a3c2;
+  --radius:16px;
+}
 
-    <link rel="stylesheet" href="/static/style.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  min-height:100vh;
+}
+button,input,select,textarea {font:inherit}
+button {cursor:pointer}
 
+.app {display:flex;min-height:100vh}
 
-    <!-- Theme is managed centrally in /static/style.css to avoid conflicting overrides. -->
+.sidebar {
+  width:248px;
+  background:var(--sidebar);
+  border-right:1px solid var(--border);
+  padding:24px 16px;
+  position:fixed;
+  inset:0 auto 0 0;
+  z-index:5;
+  display:flex;
+  flex-direction:column;
+}
 
+.brand {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:0 10px 28px;
+}
+
+.brand-mark {
+  width:38px;
+  height:38px;
+  border-radius:12px;
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  display:grid;
+  place-items:center;
+  font-weight:800;
+  color:white;
+}
+
+.brand strong {
+  font:700 17px 'Space Grotesk';
+  letter-spacing:.4px;
+}
+
+.brand small {
+  display:block;
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:1.6px;
+  margin-top:3px;
+}
+
+.nav-label {
+  font-size:10px;
+  color:#647394;
+  letter-spacing:1.5px;
+  padding:14px 12px 8px;
+}
+
+.nav button {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  padding:12px;
+  border-radius:10px;
+  text-align:left;
+  margin:3px 0;
+  font-size:13px;
+}
+
+.nav button:hover,.nav button.active {
+  background:rgba(99,140,255,.13);
+  color:var(--blue2);
+}
+
+.nav .ico {
+  width:20px;
+  text-align:center;
+  font-size:16px;
+}
+
+.sidebar-bottom {
+  margin-top:auto;
+  border-top:1px solid var(--border);
+  padding:16px 8px 0;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.6;
+}
+
+.main {
+  margin-left:248px;
+  width:calc(100% - 248px);
+  padding:26px 32px 48px;
+}
+
+.topbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:26px;
+  gap:18px;
+}
+
+.eyebrow {
+  font-size:10px;
+  letter-spacing:1.8px;
+  color:var(--cyan);
+  text-transform:uppercase;
+}
+
+.topbar h1 {
+  font:600 25px 'Space Grotesk';
+  margin:5px 0 0;
+}
+
+.top-actions {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.user-chip {
+  border:1px solid rgba(85,226,237,.25);
+  background:linear-gradient(145deg,#172642,#101a31);
+  border-radius:12px;
+  padding:10px 15px;
+  min-width:180px;
+  line-height:1.4;
+}
+
+.user-chip .signed-label {
+  display:block;
+  font-size:9px;
+  font-weight:700;
+  color:var(--cyan);
+  letter-spacing:1.4px;
+  margin-bottom:5px;
+}
+
+.user-chip .signed-username {
+  display:block;
+  font-size:14px;
+  font-weight:700;
+  color:var(--text);
+}
+
+.user-chip .signed-details {
+  display:block;
+  font-size:10px;
+  color:var(--muted);
+  margin-top:4px;
+}
+
+.btn {
+  border:1px solid var(--border);
+  background:var(--panel2);
+  color:var(--text);
+  padding:10px 14px;
+  border-radius:10px;
+  font-size:12px;
+  font-weight:600;
+}
+
+.btn:hover {border-color:var(--blue)}
+.btn:disabled {opacity:.45;cursor:not-allowed}
+.btn.primary {background:var(--blue);border-color:var(--blue);color:white}
+.btn.danger {border-color:rgba(255,113,133,.35);color:#ff9aaa}
+.btn.small {padding:7px 10px;font-size:11px}
+
+.page {display:none}
+.page.active {display:block}
+
+.grid {display:grid;gap:16px}
+.stats {grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}
+
+.card {
+  background:linear-gradient(145deg,rgba(24,35,62,.98),rgba(17,26,48,.98));
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:19px;
+  min-width:0;
+}
+
+.stat-label {color:var(--muted);font-size:12px}
+.stat-value {font:700 28px 'Space Grotesk';margin:12px 0 4px}
+.stat-note {font-size:11px;color:var(--muted)}
+
+.section-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:4px 0 14px;
+  gap:12px;
+}
+.section-head h2 {font:600 16px 'Space Grotesk';margin:0}
+.section-head p {font-size:11px;color:var(--muted);margin:5px 0 0}
+
+.two-col {grid-template-columns:1.1fr .9fr}
+.three-col {grid-template-columns:repeat(3,minmax(0,1fr))}
+.chart-wrap {height:260px;position:relative}
+.muted {color:var(--muted)}
+.smalltext {font-size:11px;color:var(--muted)}
+.table-wrap {overflow:auto}
+
+table {width:100%;border-collapse:collapse;font-size:12px;min-width:600px}
+th {
+  text-align:left;
+  color:#8394b7;
+  font-size:10px;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  padding:12px;
+  border-bottom:1px solid var(--border);
+}
+td {
+  padding:13px 12px;
+  border-bottom:1px solid rgba(151,174,224,.09);
+  color:#d8e1f7;
+}
+tr:last-child td {border-bottom:0}
+
+.pill {
+  display:inline-block;
+  border-radius:20px;
+  padding:4px 8px;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.4px;
+}
+.allow,.active-pill {background:rgba(72,214,160,.13);color:var(--green)}
+.deny,.inactive-pill {background:rgba(255,113,133,.13);color:var(--red)}
+.neutral {background:rgba(99,140,255,.14);color:var(--blue2)}
+
+.form-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:13px;
+}
+.field {display:flex;flex-direction:column;gap:6px}
+.field.full {grid-column:1/-1}
+.field label {font-size:11px;color:var(--muted)}
+.field input,.field select,.field textarea {
+  width:100%;
+  background:#0c1428;
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:11px;
+  color:var(--text);
+  outline:none;
+  font-size:12px;
+}
+.field textarea {min-height:88px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus {border-color:var(--blue)}
+
+.actions {display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.result {
+  margin-top:15px;
+  background:#0b1428;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:14px;
+  font-size:12px;
+  line-height:1.7;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+.hidden {display:none!important}
+
+.login-screen {
+  position:fixed;
+  inset:0;
+  background:rgba(5,9,20,.94);
+  z-index:20;
+  display:grid;
+  place-items:center;
+  padding:20px;
+}
+
+.login-card {
+  width:min(430px,100%);
+  background:#121d36;
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:30px;
+  box-shadow:0 24px 80px #0008;
+}
+
+.login-card h2 {font:700 23px 'Space Grotesk';margin:0 0 7px}
+.login-card p {font-size:12px;color:var(--muted);line-height:1.6;margin:0 0 22px}
+.login-card .field {margin:13px 0}
+.login-card .btn {width:100%;margin-top:8px}
+
+.notice {
+  padding:11px 13px;
+  border:1px solid rgba(85,226,237,.2);
+  background:rgba(85,226,237,.06);
+  border-radius:10px;
+  color:#a8eaf0;
+  font-size:11px;
+  line-height:1.5;
+  margin-bottom:16px;
+}
+
+.error-text {color:#ff9aaa;font-size:11px;margin-top:10px}
+.chat-log {
+  height:300px;
+  overflow:auto;
+  background:#0b1428;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:14px;
+  margin-bottom:13px;
+}
+.bubble {
+  padding:10px 12px;
+  border-radius:10px;
+  margin:8px 0;
+  max-width:90%;
+  font-size:12px;
+  line-height:1.6;
+  white-space:pre-wrap;
+}
+.bubble.user {background:rgba(99,140,255,.18);margin-left:auto}
+.bubble.bot {background:var(--panel2)}
+.toolbar {display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.metric-grid {display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:15px 0}
+.metric {background:#0c1428;border:1px solid var(--border);border-radius:12px;padding:14px}
+.metric b {display:block;font:700 22px 'Space Grotesk';margin-top:8px}
+.metric span {font-size:10px;color:var(--muted)}
+.menu-toggle {display:none}
+
+@media(max-width:1050px) {
+  .stats {grid-template-columns:repeat(2,1fr)}
+  .two-col {grid-template-columns:1fr}
+  .three-col {grid-template-columns:1fr 1fr}
+  .main {padding:22px}
+  .sidebar {width:220px}
+  .main {margin-left:220px;width:calc(100% - 220px)}
+}
+@media(max-width:720px) {
+  .sidebar {transform:translateX(-100%);transition:.2s;width:250px}
+  .sidebar.open {transform:translateX(0)}
+  .main {margin:0;width:100%;padding:18px}
+  .menu-toggle {display:inline-block}
+  .topbar {align-items:flex-start;flex-wrap:wrap}
+  .topbar h1 {font-size:21px}
+  .top-actions {width:100%;justify-content:flex-start}
+  .user-chip {display:block;min-width:160px}
+  .stats,.three-col,.metric-grid {grid-template-columns:1fr 1fr}
+  .form-grid {grid-template-columns:1fr}
+  .field.full {grid-column:auto}
+}
+</style>
 </head>
 
 <body>
-<div class="app-shell">
+<div class="app">
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar" id="sidebar">
-        <div class="brand">
-            <div class="brand-mark"><i class="brand-shield">⬡</i></div>
-            <div>
-                <div class="brand-name">ESDF<span>.</span></div>
-                <div class="brand-subtitle">SECURITY FRAMEWORK</div>
-            </div>
-            <button class="mobile-close" onclick="toggleSidebar()">×</button>
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-mark">E</div>
+    <div><strong>ESDF</strong><small>SECURITY FRAMEWORK</small></div>
+  </div>
+
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="nav">
+    <button class="active" data-page="overview" onclick="showPage('overview')"><span class="ico">◈</span>Overview</button>
+    <button data-page="assistant" onclick="showPage('assistant')"><span class="ico">✧</span>AI Assistant</button>
+    <button data-page="authorization" onclick="showPage('authorization')"><span class="ico">⌁</span>Authorization</button>
+    <div class="nav-label">GOVERNANCE</div>
+    <button data-page="policies" onclick="showPage('policies')"><span class="ico">▤</span>Policy Management</button>
+    <button data-page="audit" onclick="showPage('audit')"><span class="ico">◷</span>Audit Monitoring</button>
+    <button data-page="evaluation" onclick="showPage('evaluation')"><span class="ico">▥</span>Evaluation &amp; Performance</button>
+  </nav>
+
+  <div class="sidebar-bottom">
+    Explainable Security Decision Framework<br>
+    <span id="connectionStatus">● Waiting for sign in</span>
+  </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+  <div>
+    <button class="btn menu-toggle" onclick="toggleSidebar()">☰</button>
+    <div class="eyebrow">UNIVERSITY INFORMATION SYSTEMS</div>
+    <h1 id="breadcrumbPage">Overview</h1>
+  </div>
+
+  <div class="top-actions">
+    <div class="user-chip" id="userChip">
+      <span class="signed-label">SIGNED IN AS</span>
+      <span class="signed-username" id="loggedInUsername">Not signed in</span>
+      <span class="signed-details" id="loggedInDetails">Please sign in</span>
+    </div>
+
+    <button class="btn" id="switchAccountBtn" onclick="switchAccount()" disabled>Switch Account</button>
+    <button class="btn" id="signOutBtn" onclick="logout()" disabled>Sign out</button>
+  </div>
+</header>
+
+<!-- OVERVIEW -->
+<section class="page active" id="page-overview">
+  <div class="section-head">
+    <div><h2>Security overview</h2><p>Live summary from the ESDF backend.</p></div>
+    <button class="btn small" onclick="loadDashboard()">↻ Refresh</button>
+  </div>
+
+  <div class="grid stats">
+    <div class="card"><div class="stat-label">Total policies</div><div class="stat-value" id="statPolicies">—</div><div class="stat-note">Configured authorization rules</div></div>
+    <div class="card"><div class="stat-label">Registered users</div><div class="stat-value" id="statUsers">—</div><div class="stat-note">University accounts</div></div>
+    <div class="card"><div class="stat-label">Audit records</div><div class="stat-value" id="statAudit">—</div><div class="stat-note">Recorded decisions and events</div></div>
+    <div class="card"><div class="stat-label">Audit integrity</div><div class="stat-value" id="statIntegrity">—</div><div class="stat-note" id="integrityNote">Administrator verification</div></div>
+  </div>
+
+  <div class="grid two-col">
+    <div class="card">
+      <div class="section-head"><div><h2>Policy effects</h2><p>Active ALLOW and DENY policy distribution</p></div></div>
+      <div class="chart-wrap"><canvas id="policyEffectChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="section-head"><div><h2>Policies by tool</h2><p>Configured rules grouped by tool</p></div></div>
+      <div class="chart-wrap"><canvas id="toolPolicyChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="section-head"><div><h2>Recent policy overview</h2><p>Policy information available to your account.</p></div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Policy</th><th>Tool</th><th>Role</th><th>Effect</th><th>Status</th></tr></thead>
+        <tbody id="overviewPolicyRows"><tr><td colspan="5" class="muted">Sign in to load policies.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- AI ASSISTANT -->
+<section class="page" id="page-assistant">
+  <div class="section-head">
+    <div><h2>ESDF AI Assistant</h2><p>Ask for university information. The authorization engine decides access before tool execution.</p></div>
+  </div>
+
+  <div class="card">
+    <div class="notice">
+      Your identity comes from your verified login session. The assistant cannot choose or impersonate another requester. AI explanations do not make authorization decisions.
+    </div>
+
+    <div class="chat-log" id="chatLog">
+      <div class="bubble bot">Hello. Sign in and ask about attendance, timetable, exam results or fee status.</div>
+    </div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="chatTarget">Target student/user ID (optional; defaults to your own account)</label>
+        <input id="chatTarget" type="number" min="1" placeholder="Leave blank for your own account">
+      </div>
+      <div class="field">
+        <label for="chatPrompt">Your request</label>
+        <input id="chatPrompt" placeholder="Example: show my attendance">
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" onclick="sendChat()">Send request</button>
+      <button class="btn" onclick="clearChat()">Clear chat</button>
+    </div>
+  </div>
+</section>
+
+<!-- AUTHORIZATION -->
+<section class="page" id="page-authorization">
+  <div class="section-head">
+    <div><h2>Authorization tester</h2><p>Test whether the logged-in user may invoke a registered university tool.</p></div>
+  </div>
+
+  <div class="grid two-col">
+    <div class="card">
+      <div class="notice">Requester identity is taken from your JWT token. It is never accepted from this form.</div>
+      <div class="form-grid">
+        <div class="field full">
+          <label>Authenticated requester</label>
+          <input id="authRequester" disabled value="Sign in required">
         </div>
-
-        <div class="sidebar-label">WORKSPACE</div>
-
-        <nav class="nav-menu">
-            <button class="nav-link active" data-page="overview" onclick="showPage('overview', this)">
-                <span class="nav-icon">◫</span><span>System Overview</span>
-            </button>
-            <button class="nav-link" data-page="assistant" onclick="showPage('assistant', this)">
-                <span class="nav-icon">✧</span><span>AI Assistant</span><span class="nav-tag">AI</span>
-            </button>
-            <button class="nav-link" data-page="authorization" onclick="showPage('authorization', this)">
-                <span class="nav-icon">⬡</span><span>Authorization</span>
-            </button>
-            <button class="nav-link" data-page="policies" onclick="showPage('policies', this)">
-                <span class="nav-icon">▤</span><span>Policy Management</span>
-            </button>
-            <button class="nav-link" data-page="audit" onclick="showPage('audit', this)">
-                <span class="nav-icon">◷</span><span>Audit Monitoring</span>
-            </button>
-            <button class="nav-link" data-page="evaluation" onclick="showPage('evaluation', this)">
-                <span class="nav-icon">▥</span><span>Evaluation & Performance</span>
-            </button>
-        </nav>
-
-        <div class="sidebar-bottom">
-            <div class="sidebar-status">
-                <span class="status-dot"></span>
-                <div><strong>System online</strong><small>ESDF API connected</small></div>
-            </div>
-            <div class="sidebar-version">ESDF PLATFORM · v1.0.0</div>
+        <div class="field">
+          <label for="authTool">Tool</label>
+          <select id="authTool">
+            <option value="get_attendance">get_attendance</option>
+            <option value="get_timetable">get_timetable</option>
+            <option value="get_exam_results">get_exam_results</option>
+            <option value="get_fee_status">get_fee_status</option>
+            <option value="send_email">send_email</option>
+            <option value="update_student_record">update_student_record</option>
+            <option value="update_fee_payment">update_fee_payment</option>
+          </select>
         </div>
-    </aside>
-
-    <!-- MAIN -->
-    <main class="main-content">
-        <header class="topbar">
-            <div class="topbar-left">
-                <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
-                <div>
-                    <div class="breadcrumb">ESDF <span>/</span> <strong id="breadcrumbPage">System Overview</strong></div>
-                    <div class="topbar-caption">University AI security command center</div>
-                </div>
-            </div>
-            <div class="topbar-right">
-                <div class="connection-pill"><span class="status-dot"></span> API Connected</div>
-                <button class="icon-button" title="Refresh dashboard" onclick="loadDashboard()">↻</button>
-                <div class="profile-avatar">E</div>
-            </div>
-        </header>
-
-        <div class="page-container">
-
-            <!-- OVERVIEW -->
-            <section class="page-section active" id="page-overview">
-                <div class="page-heading">
-                    <div>
-                        <div class="eyebrow">COMMAND CENTER</div>
-                        <h1>System Overview</h1>
-                        <p>Monitor authorization, policies and security integrity across your university system.</p>
-                    </div>
-                    <button class="primary-button" onclick="loadDashboard()">↻ Refresh data</button>
-                </div>
-
-                <div class="welcome-banner">
-                    <div class="welcome-content">
-                        <div class="welcome-chip"><span class="pulse-dot"></span> SECURITY FRAMEWORK ACTIVE</div>
-                        <h2>Intelligent access.<br><span>Explainable security.</span></h2>
-                        <p>ESDF evaluates every supported tool request against university security policies before execution.</p>
-                        <button class="banner-button" onclick="showPage('assistant')">Open AI Assistant <span>→</span></button>
-                    </div>
-                    <div class="banner-graphic">
-                        <div class="orbit orbit-one"></div>
-                        <div class="orbit orbit-two"></div>
-                        <div class="orbit orbit-three"></div>
-                        <div class="core-shield">⬡</div>
-                        <div class="orbit-node node-one">✓</div>
-                        <div class="orbit-node node-two">⌘</div>
-                        <div class="orbit-node node-three">◇</div>
-                    </div>
-                </div>
-
-                <div class="section-title-row">
-                    <div><h2>System metrics</h2><p>Live information retrieved from the ESDF backend</p></div>
-                    <span class="live-label"><span class="status-dot"></span> LIVE DATA</span>
-                </div>
-
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-top"><div class="stat-icon blue">▤</div><span class="stat-label">POLICIES</span></div>
-                        <div class="stat-value" id="totalPolicies">--</div>
-                        <div class="stat-foot">Configured security policies</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-top"><div class="stat-icon purple">♙</div><span class="stat-label">USERS</span></div>
-                        <div class="stat-value" id="totalUsers">--</div>
-                        <div class="stat-foot">Registered university users</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-top"><div class="stat-icon cyan">▣</div><span class="stat-label">AUDIT RECORDS</span></div>
-                        <div class="stat-value" id="totalAuditRecords">--</div>
-                        <div class="stat-foot">Recorded security decisions</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-top"><div class="stat-icon green">✓</div><span class="stat-label">AUDIT INTEGRITY</span></div>
-                        <div class="stat-value stat-status" id="auditIntegrity">Checking</div>
-                        <div class="stat-foot" id="auditIntegrityText">Verifying hash chain</div>
-                    </div>
-                </div>
-
-                <div class="charts-grid">
-                    <div class="panel chart-panel">
-                        <div class="panel-heading">
-                            <div><h3>Policy effect distribution</h3><p>Configured ALLOW and DENY policies</p></div>
-                            <span class="chart-badge">POLICY DATA</span>
-                        </div>
-                        <div class="chart-wrap doughnut-wrap"><canvas id="policyEffectChart"></canvas></div>
-                        <div class="chart-legend" id="policyLegend"></div>
-                    </div>
-                    <div class="panel chart-panel">
-                        <div class="panel-heading">
-                            <div><h3>Policies by tool</h3><p>Number of configured policies per tool</p></div>
-                            <span class="chart-badge">POLICY DATA</span>
-                        </div>
-                        <div class="chart-wrap"><canvas id="toolPolicyChart"></canvas></div>
-                    </div>
-                </div>
-
-                <div class="bottom-grid">
-                    <div class="panel">
-                        <div class="panel-heading">
-                            <div><h3>About ESDF</h3><p>Explainable Security Decision Framework</p></div>
-                            <span class="mini-icon">⬡</span>
-                        </div>
-                        <p class="about-text">
-                            ESDF acts as a security layer between AI agents and university tools.
-                            It evaluates requests using configured access policies, verifies
-                            relationships, explains authorization outcomes and records decisions
-                            in a tamper-evident audit chain.
-                        </p>
-                        <div class="feature-pills">
-                            <span>Policy matching</span><span>Relationship verification</span>
-                            <span>Explainable decisions</span><span>Audit integrity</span>
-                        </div>
-                    </div>
-                    <div class="panel quick-panel">
-                        <div class="panel-heading"><div><h3>Quick access</h3><p>Navigate to key modules</p></div></div>
-                        <button class="quick-link" onclick="showPage('assistant')">
-                            <span class="quick-link-icon purple">✧</span>
-                            <span><strong>AI Assistant</strong><small>Ask university data questions</small></span><b>→</b>
-                        </button>
-                        <button class="quick-link" onclick="showPage('authorization')">
-                            <span class="quick-link-icon blue">⬡</span>
-                            <span><strong>Authorization center</strong><small>Test an access request</small></span><b>→</b>
-                        </button>
-                        <button class="quick-link" onclick="showPage('audit')">
-                            <span class="quick-link-icon green">✓</span>
-                            <span><strong>Audit monitoring</strong><small>Verify audit integrity</small></span><b>→</b>
-                        </button>
-                        <button class="quick-link" onclick="showPage('evaluation')">
-                            <span class="quick-link-icon blue">▥</span>
-                            <span><strong>Evaluation</strong><small>View system performance</small></span><b>→</b>
-                        </button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- AI ASSISTANT -->
-            <section class="page-section" id="page-assistant">
-                <div class="page-heading">
-                    <div>
-                        <div class="eyebrow">INTELLIGENT INTERACTION</div>
-                        <h1>AI Security Assistant</h1>
-                        <p>Ask questions in natural language. ESDF checks access before retrieving information.</p>
-                    </div>
-                    <div class="ai-status"><span class="status-dot"></span> LOCAL AI · LLAMA 3.2</div>
-                </div>
-
-                <div class="assistant-layout">
-                    <div class="panel assistant-panel">
-                        <div class="assistant-header">
-                            <div class="assistant-brand-icon">✧</div>
-                            <div><h3>ESDF Assistant</h3><p><span class="status-dot"></span> AI explanation service</p></div>
-                            <span class="secure-chip">SECURE CHAT</span>
-                        </div>
-
-                        <div class="chat-messages" id="chatMessages">
-                            <div class="chat-message assistant-message">
-                                <div class="message-avatar">✧</div>
-                                <div class="message-content">
-                                    <div class="message-name">ESDF Assistant</div>
-                                    <div class="message-bubble">
-                                        Hello! I'm your ESDF assistant. I can help retrieve attendance,
-                                        timetables, exam results and fee status. Every request is checked
-                                        by the ESDF policy engine before a tool is executed.
-                                    </div>
-                                    <div class="message-time">READY TO ASSIST</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="chat-suggestions">
-                            <span class="suggestion-label">TRY ASKING</span>
-                            <button onclick="usePrompt('Show my attendance')">Show my attendance</button>
-                            <button onclick="usePrompt('Show my timetable')">Show my timetable</button>
-                            <button onclick="usePrompt('Show my exam results')">Show my results</button>
-                            <button onclick="usePrompt('Check my fee status')">Check fee status</button>
-                        </div>
-
-                        <form id="chatForm" class="chat-composer">
-                            <input type="text" id="chatPrompt" placeholder="Ask ESDF something..." maxlength="1000" required>
-                            <button type="submit" id="chatSendButton" aria-label="Send message">➤</button>
-                        </form>
-                        <div class="chat-disclaimer">ESDF authorizes every request. AI explains the decision and does not control access.</div>
-                    </div>
-
-                    <aside class="assistant-side">
-                        <div class="panel requester-panel">
-                            <div class="panel-heading">
-                                <div><h3>Request context</h3><p>Select a demo requester</p></div>
-                                <span class="mini-icon">♙</span>
-                            </div>
-                            <label for="chatSubject">Requester</label>
-                            <select id="chatSubject" class="form-control"><option value="">Loading users...</option></select>
-                            <label for="chatRole">Database role</label>
-                            <input id="chatRole" class="form-control readonly-field" value="Select a requester" readonly>
-                            <label for="chatTarget">Target user</label>
-                            <select id="chatTarget" class="form-control"><option value="">Select target</option></select>
-                            <div class="context-note"><span>ⓘ</span>The role is retrieved from the database. The selected target is checked by ESDF policies.</div>
-                        </div>
-
-                        <div class="panel capabilities-panel">
-                            <div class="panel-heading"><div><h3>Available capabilities</h3><p>Read-only demonstration tools</p></div></div>
-                            <div class="capability-item"><span class="capability-icon">◷</span><div><strong>Attendance</strong><small>get_attendance</small></div><span class="capability-dot"></span></div>
-                            <div class="capability-item"><span class="capability-icon">▦</span><div><strong>Timetable</strong><small>get_timetable</small></div><span class="capability-dot"></span></div>
-                            <div class="capability-item"><span class="capability-icon">▤</span><div><strong>Exam results</strong><small>get_exam_results</small></div><span class="capability-dot"></span></div>
-                            <div class="capability-item"><span class="capability-icon">₹</span><div><strong>Fee status</strong><small>get_fee_status</small></div><span class="capability-dot"></span></div>
-                        </div>
-                    </aside>
-                </div>
-            </section>
-
-            <!-- AUTHORIZATION -->
-            <section class="page-section" id="page-authorization">
-                <div class="page-heading">
-                    <div><div class="eyebrow">ACCESS CONTROL</div><h1>Authorization Center</h1><p>Evaluate a university tool request against ESDF security policies.</p></div>
-                    <span class="secure-chip large-chip">DEFAULT DENY</span>
-                </div>
-
-                <div class="authorization-layout">
-                    <div class="panel">
-                        <div class="panel-heading">
-                            <div><h3>Test authorization request</h3><p>Choose a requester, target and tool</p></div>
-                            <span class="mini-icon">⬡</span>
-                        </div>
-                        <form id="authorizationForm" class="form-stack">
-                            <div class="form-group">
-                                <label for="authTool">University tool</label>
-                                <select id="authTool" class="form-control" required>
-                                    <option value="get_attendance">Get attendance</option>
-                                    <option value="get_timetable">Get timetable</option>
-                                    <option value="get_exam_results">Get exam results</option>
-                                    <option value="get_fee_status">Get fee status</option>
-                                    <option value="send_email">Send email</option>
-                                    <option value="update_student_record">Update student record</option>
-                                    <option value="update_fee_payment">Update fee payment</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label for="authSubject">Requester</label>
-                                <select id="authSubject" class="form-control" required><option value="">Loading users...</option></select>
-                            </div>
-                            <div class="form-group">
-                                <label for="authRole">Requester role (from database)</label>
-                                <input id="authRole" class="form-control readonly-field" value="Select a requester" readonly>
-                            </div>
-                            <div class="form-group">
-                                <label for="authTarget">Target user</label>
-                                <select id="authTarget" class="form-control" required><option value="">Select target</option></select>
-                            </div>
-                            <button type="submit" class="primary-button full-button" id="authSubmit">Evaluate authorization <span>→</span></button>
-                        </form>
-                    </div>
-
-                    <div class="panel result-panel">
-                        <div class="panel-heading">
-                            <div><h3>Decision result</h3><p>Policy engine response</p></div>
-                            <span class="chart-badge">LIVE EVALUATION</span>
-                        </div>
-                        <div id="authorizationResult" class="empty-state">
-                            <div class="empty-icon">⬡</div>
-                            <h3>Awaiting request</h3>
-                            <p>Submit an authorization request to see the ESDF decision, matched policy and explanation.</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- POLICY MANAGEMENT -->
-            <section class="page-section" id="page-policies">
-                <div class="page-heading">
-                    <div><div class="eyebrow">POLICY GOVERNANCE</div><h1>Policy Management</h1><p>Review and manage university authorization policies.</p></div>
-                    <div style="display:flex;gap:10px;flex-wrap:wrap">
-                        <button class="secondary-button" onclick="loadPolicies()">↻ Refresh policies</button>
-                        <button class="primary-button" onclick="openPolicyForm()">＋ Add policy</button>
-                    </div>
-                </div>
-
-                <div class="panel" style="margin-bottom:18px;padding:18px">
-                    <div class="panel-heading">
-                        <div><h3>Administrator access</h3><p>Sign in to manage policies. Read-only dashboard data remains available without signing in.</p></div>
-                        <span class="chart-badge" id="policyAdminStatus">NOT SIGNED IN</span>
-                    </div>
-                    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
-                        <div style="flex:1;min-width:160px">
-                            <label for="policyAdminUsername">Admin username</label>
-                            <input id="policyAdminUsername" class="search-input" type="text" autocomplete="username" placeholder="admin01" style="width:100%">
-                        </div>
-                        <div style="flex:1;min-width:160px">
-                            <label for="policyAdminPassword">Password</label>
-                            <input id="policyAdminPassword" class="search-input" type="password" autocomplete="current-password" placeholder="Admin password" style="width:100%">
-                        </div>
-                        <button class="secondary-button" id="policyAdminLogin" onclick="loginPolicyAdmin()">Sign in</button>
-                        <button class="secondary-button" id="policyAdminLogout" onclick="logoutPolicyAdmin()" style="display:none">Sign out</button>
-                    </div>
-                    <div class="table-footer" id="policyAdminMessage">Sign in as an administrator to create, edit, activate, deactivate or delete policies.</div>
-                </div>
-
-                <div class="panel" id="policyEditorPanel" style="display:none;margin-bottom:18px;padding:18px">
-                    <div class="panel-heading">
-                        <div><h3 id="policyEditorTitle">Add policy</h3><p>Policy changes are saved directly to the shared database.</p></div>
-                        <button class="secondary-button" type="button" onclick="closePolicyForm()">Close</button>
-                    </div>
-                    <form id="policyEditorForm" class="form-stack">
-                        <input type="hidden" id="policyEditId">
-                        <div class="stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px">
-                            <div class="form-group"><label for="policyCodeInput">Policy code</label><input id="policyCodeInput" class="form-control" maxlength="20" required placeholder="P28"></div>
-                            <div class="form-group"><label for="policyToolInput">Tool name</label>
-                                <select id="policyToolInput" class="form-control" required>
-                                    <option value="get_timetable">get_timetable</option><option value="get_attendance">get_attendance</option><option value="get_exam_results">get_exam_results</option><option value="get_fee_status">get_fee_status</option><option value="send_email">send_email</option><option value="update_student_record">update_student_record</option><option value="update_fee_payment">update_fee_payment</option>
-                                </select>
-                            </div>
-                            <div class="form-group"><label for="policyRoleInput">Subject role</label>
-                                <select id="policyRoleInput" class="form-control" required>
-                                    <option value="*">*</option><option value="student">student</option><option value="faculty">faculty</option><option value="hod">hod</option><option value="parent">parent</option><option value="admin">admin</option>
-                                </select>
-                            </div>
-                            <div class="form-group"><label for="policyTargetInput">Target rule</label>
-                                <select id="policyTargetInput" class="form-control" required>
-                                    <option value="self">self</option><option value="self_or_advisor">self_or_advisor</option><option value="other_student">other_student</option><option value="any_student">any_student</option><option value="any_target">any_target</option><option value="own_course">own_course</option><option value="own_department">own_department</option><option value="bulk_or_class_wide">bulk_or_class_wide</option>
-                                </select>
-                            </div>
-                            <div class="form-group"><label for="policyRelationshipInput">Relationship type</label>
-                                <select id="policyRelationshipInput" class="form-control">
-                                    <option value="">None</option><option value="teaches_course">teaches_course</option><option value="manages_department">manages_department</option><option value="parent_of">parent_of</option>
-                                </select>
-                            </div>
-                            <div class="form-group"><label for="policyOperatorInput">Relationship operator</label>
-                                <select id="policyOperatorInput" class="form-control">
-                                    <option value="">None</option><option value="EXISTS">EXISTS</option><option value="NOT_EXISTS">NOT_EXISTS</option>
-                                </select>
-                            </div>
-                            <div class="form-group"><label for="policyEffectInput">Effect</label>
-                                <select id="policyEffectInput" class="form-control" required><option value="ALLOW">ALLOW</option><option value="DENY">DENY</option></select>
-                            </div>
-                            <div class="form-group"><label for="policyPriorityInput">Priority</label><input id="policyPriorityInput" class="form-control" type="number" min="0" value="1" required></div>
-                            <div class="form-group"><label for="policySpecificityInput">Specificity</label>
-                                <select id="policySpecificityInput" class="form-control"><option value="">None</option><option value="HIGH">HIGH</option><option value="MEDIUM">MEDIUM</option><option value="LOW">LOW</option></select>
-                            </div>
-                        </div>
-                        <div class="form-group"><label for="policyDescriptionInput">Description</label><textarea id="policyDescriptionInput" class="form-control" rows="2" placeholder="Explain what this policy permits or blocks"></textarea></div>
-                        <label style="display:flex;align-items:center;gap:8px"><input id="policyActiveInput" type="checkbox" checked> Policy is active</label>
-                        <div style="display:flex;gap:10px;flex-wrap:wrap">
-                            <button class="primary-button" type="submit" id="policySaveButton">Save policy</button>
-                            <button class="secondary-button" type="button" onclick="closePolicyForm()">Cancel</button>
-                        </div>
-                    </form>
-                </div>
-
-                <div class="stats-grid compact-stats">
-                    <div class="stat-card"><div class="stat-label">TOTAL POLICIES</div><div class="stat-value" id="policyTotal">--</div></div>
-                    <div class="stat-card"><div class="stat-label">ALLOW POLICIES</div><div class="stat-value allow-text" id="policyAllow">--</div></div>
-                    <div class="stat-card"><div class="stat-label">DENY POLICIES</div><div class="stat-value deny-text" id="policyDeny">--</div></div>
-                    <div class="stat-card"><div class="stat-label">ACTIVE POLICIES</div><div class="stat-value" id="policyActive">--</div></div>
-                </div>
-
-                <div class="panel policy-panel">
-                    <div class="panel-heading policy-heading">
-                        <div><h3>Configured security policies</h3><p>Policy definitions retrieved from PostgreSQL</p></div>
-                        <input type="search" id="policySearch" class="search-input" placeholder="Search policies..." oninput="filterPolicies()">
-                    </div>
-                    <div class="table-responsive">
-                        <table class="data-table">
-                            <thead><tr><th>POLICY</th><th>TOOL</th><th>SUBJECT ROLE</th><th>EFFECT</th><th>PRIORITY</th><th>STATUS</th><th>ADMIN ACTIONS</th></tr></thead>
-                            <tbody id="policyTableBody"><tr><td colspan="7" class="table-message">Loading policies...</td></tr></tbody>
-                        </table>
-                    </div>
-                    <div class="table-footer" id="policyTableFooter">Loading policy records...</div>
-                </div>
-            </section>
-
-            <!-- AUDIT -->
-            <section class="page-section" id="page-audit">
-                <div class="page-heading">
-                    <div><div class="eyebrow">SECURITY OBSERVABILITY</div><h1>Audit Monitoring</h1><p>Verify the integrity of the ESDF tamper-evident audit chain.</p></div>
-                    <button class="primary-button" onclick="verifyAudit()">Verify audit chain <span>→</span></button>
-                </div>
-
-                <div class="audit-hero panel">
-                    <div class="audit-symbol">⌁</div>
-                    <div class="audit-hero-text">
-                        <div class="eyebrow">AUDIT INTEGRITY MONITOR</div>
-                        <h2 id="auditPageStatus">Integrity check pending</h2>
-                        <p id="auditPageDescription">Run verification to validate the linked audit record hashes.</p>
-                    </div>
-                    <div class="audit-status-badge" id="auditPageBadge">NOT VERIFIED</div>
-                </div>
-
-                <div class="stats-grid">
-                    <div class="stat-card"><div class="stat-label">AUDIT RECORDS</div><div class="stat-value" id="auditRecordCount">--</div><div class="stat-foot">Total records in database</div></div>
-                    <div class="stat-card"><div class="stat-label">CHAIN STATUS</div><div class="stat-value stat-status" id="auditChainStatus">--</div><div class="stat-foot">Hash-chain verification</div></div>
-                </div>
-
-                <div class="panel verification-panel">
-                    <div class="panel-heading"><div><h3>Verification details</h3><p>Result returned by the audit verification service</p></div><span class="mini-icon">✓</span></div>
-                    <pre id="auditResult" class="result-json">No verification has been run yet.</pre>
-                </div>
-
-                <div class="info-note"><span>ⓘ</span>The hash chain provides tamper evidence. It does not claim protection against an attacker who can rewrite the entire database and recompute every hash.</div>
-            </section>
-
-            <!-- EVALUATION -->
-            <section class="page-section" id="page-evaluation">
-                <div class="page-heading">
-                    <div>
-                        <div class="eyebrow">SYSTEM PERFORMANCE</div>
-                        <h1>Evaluation & Performance</h1>
-                        <p>Measure how accurately ESDF applies its configured security policies.</p>
-                    </div>
-                    <button class="primary-button" id="evaluationRefresh" onclick="loadEvaluation()">↻ Run evaluation</button>
-                </div>
-
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-label">ACCURACY</div>
-                        <div class="stat-value" id="evalAccuracy">--</div>
-                        <div class="stat-foot">Overall correct decisions</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-label">PRECISION</div>
-                        <div class="stat-value" id="evalPrecision">--</div>
-                        <div class="stat-foot">Correct DENY predictions among DENY predictions</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-label">RECALL</div>
-                        <div class="stat-value" id="evalRecall">--</div>
-                        <div class="stat-foot">Correctly detected DENY cases</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-label">F1 SCORE</div>
-                        <div class="stat-value" id="evalF1">--</div>
-                        <div class="stat-foot">Combined precision and recall</div>
-                    </div>
-                </div>
-
-                <div class="charts-grid">
-                    <div class="panel chart-panel">
-                        <div class="panel-heading">
-                            <div><h3>Performance metrics</h3><p>Evaluation results returned by ESDF</p></div>
-                            <span class="chart-badge">LIVE EVALUATION</span>
-                        </div>
-                        <div class="chart-wrap"><canvas id="evaluationMetricsChart"></canvas></div>
-                    </div>
-                    <div class="panel chart-panel">
-                        <div class="panel-heading">
-                            <div><h3>Confusion matrix</h3><p>Correct and incorrect authorization decisions</p></div>
-                            <span class="chart-badge">TEST RESULTS</span>
-                        </div>
-                        <div class="chart-wrap"><canvas id="confusionMatrixChart"></canvas></div>
-                    </div>
-                </div>
-
-                <div class="panel">
-                    <div class="panel-heading">
-                        <div><h3>Evaluation summary</h3><p>Results from the automated ESDF test cases</p></div>
-                        <span class="chart-badge">TEST SUMMARY</span>
-                    </div>
-                    <div class="stats-grid compact-stats">
-                        <div class="stat-card"><div class="stat-label">TOTAL TEST CASES</div><div class="stat-value" id="evalTotal">--</div></div>
-                        <div class="stat-card"><div class="stat-label">PASSED</div><div class="stat-value allow-text" id="evalPassed">--</div></div>
-                        <div class="stat-card"><div class="stat-label">FAILED</div><div class="stat-value deny-text" id="evalFailed">--</div></div>
-                    </div>
-                </div>
-
-                <div class="info-note">
-                    <span>ⓘ</span>
-                    Precision and recall use DENY as the positive class. These measurements describe the configured test cases; they do not prove that every possible security scenario is protected.
-                </div>
-
-                <div class="panel verification-panel">
-                    <div class="panel-heading"><div><h3>Evaluation response</h3><p>Raw results returned by the evaluation API</p></div></div>
-                    <pre id="evaluationRawResult" class="result-json">Evaluation has not been run yet.</pre>
-                </div>
-            </section>
-
+        <div class="field">
+          <label for="authTarget">Target user ID</label>
+          <input id="authTarget" type="number" min="1" placeholder="Enter target user ID">
         </div>
+      </div>
+      <div class="actions"><button class="btn primary" onclick="runAuthorization()">Check authorization</button></div>
+    </div>
 
-        <footer class="footer">
-            <span>ESDF · Explainable Security Decision Framework</span>
-            <span>Secure AI agent tool invocation · v1.0.0</span>
-        </footer>
-    </main>
+    <div class="card">
+      <div class="section-head"><div><h2>Decision result</h2><p>Policy engine response</p></div></div>
+      <div id="authorizationResult" class="result">No authorization request has been made.</div>
+    </div>
+  </div>
+</section>
+
+<!-- POLICIES -->
+<section class="page" id="page-policies">
+  <div class="section-head">
+    <div><h2>Policy management</h2><p>View configured rules. Create, edit and deactivate policies as an administrator.</p></div>
+    <button class="btn small" onclick="loadPolicies()">↻ Refresh</button>
+  </div>
+
+  <div id="policyAdminNotice" class="notice">
+    Sign in as an administrator to create, edit or deactivate policies.
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="section-head"><div><h2>Policy register</h2><p>Current authorization rules</p></div></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Code</th><th>Tool</th><th>Role</th><th>Relationship</th><th>Target rule</th><th>Effect</th><th>Priority</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="policyTableBody"><tr><td colspan="10" class="muted">Sign in to load policies.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card hidden" id="policyEditorCard">
+    <div class="section-head"><div><h2 id="policyEditorTitle">Create policy</h2><p>Configure a policy rule.</p></div></div>
+    <input type="hidden" id="editPolicyId">
+
+    <div class="form-grid">
+      <div class="field"><label for="pCode">Policy code</label><input id="pCode" maxlength="20" placeholder="P28"></div>
+      <div class="field"><label for="pTool">Tool</label><select id="pTool"><option>get_timetable</option><option>get_attendance</option><option>get_exam_results</option><option>get_fee_status</option><option>send_email</option><option>update_student_record</option><option>update_fee_payment</option></select></div>
+      <div class="field"><label for="pRole">Subject role</label><select id="pRole"><option>student</option><option>faculty</option><option>hod</option><option>parent</option><option>admin</option><option>*</option></select></div>
+      <div class="field"><label for="pTarget">Target rule</label><select id="pTarget"><option>self</option><option>self_or_advisor</option><option>other_student</option><option>any_student</option><option>any_target</option><option>own_course</option><option>own_department</option><option>bulk_or_class_wide</option></select></div>
+      <div class="field"><label for="pRelationship">Relationship type</label><select id="pRelationship"><option value="">None</option><option>teaches_course</option><option>manages_department</option><option>parent_of</option></select></div>
+      <div class="field"><label for="pOperator">Relationship operator</label><select id="pOperator"><option value="">None</option><option>EXISTS</option><option>NOT_EXISTS</option></select></div>
+      <div class="field"><label for="pEffect">Effect</label><select id="pEffect"><option>ALLOW</option><option>DENY</option></select></div>
+      <div class="field"><label for="pPriority">Priority</label><input id="pPriority" type="number" min="0" value="100"></div>
+      <div class="field"><label for="pSpecificity">Specificity</label><select id="pSpecificity"><option value="">Not specified</option><option>HIGH</option><option>MEDIUM</option><option>LOW</option></select></div>
+      <div class="field"><label for="pActive">Initial status</label><select id="pActive"><option value="true">Active</option><option value="false">Inactive</option></select></div>
+      <div class="field full"><label for="pDescription">Description</label><textarea id="pDescription" placeholder="Explain what this policy permits or denies."></textarea></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" onclick="savePolicy()">Save policy</button>
+      <button class="btn" onclick="resetPolicyForm()">Clear form</button>
+    </div>
+    <div id="policyFormResult" class="smalltext" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<!-- AUDIT -->
+<section class="page" id="page-audit">
+  <div class="section-head">
+    <div><h2>Audit monitoring</h2><p>Audit verification is restricted to administrator accounts.</p></div>
+    <button class="btn small" onclick="verifyAudit()">↻ Verify integrity</button>
+  </div>
+  <div class="card">
+    <div class="notice" id="auditNotice">Sign in as an administrator to verify the audit hash chain.</div>
+    <div id="auditResult" class="result">No audit verification has been run.</div>
+  </div>
+</section>
+
+<!-- EVALUATION -->
+<section class="page" id="page-evaluation">
+
+  <div class="section-head">
+    <div>
+      <h2>Evaluation &amp; performance</h2>
+      <p>Manage test cases and evaluate the current authorization policies.</p>
+    </div>
+    <button class="btn primary" onclick="runEvaluation()">Run evaluation</button>
+  </div>
+
+  <div class="notice">
+    Positive class: DENY. Precision, recall and F1 score are interpreted using DENY as the positive class.
+    Evaluation invokes the authorization engine only. It does not execute university tools.
+  </div>
+
+  <!-- ADMIN TEST CASE MANAGEMENT -->
+  <div class="card hidden" id="evaluationAdminPanel" style="margin-bottom:16px">
+
+    <div class="section-head">
+      <div>
+        <h2>Evaluation test case management</h2>
+        <p>Create, update, activate and deactivate evaluation test cases.</p>
+      </div>
+      <span class="pill neutral">ADMIN ONLY</span>
+    </div>
+
+    <div class="notice" id="evaluationAdminNotice">
+      Administrator access is required to manage evaluation test cases.
+    </div>
+
+    <input type="hidden" id="editTestCaseId">
+
+    <div class="form-grid">
+
+      <div class="field full">
+        <label for="testCaseName">Test case name</label>
+        <input id="testCaseName" maxlength="200"
+          placeholder="Example: Student views own attendance">
+      </div>
+
+      <div class="field">
+        <label for="testCaseTool">University tool</label>
+        <select id="testCaseTool">
+          <option value="get_timetable">get_timetable</option>
+          <option value="get_attendance">get_attendance</option>
+          <option value="get_exam_results">get_exam_results</option>
+          <option value="get_fee_status">get_fee_status</option>
+          <option value="send_email">send_email</option>
+          <option value="update_student_record">update_student_record</option>
+          <option value="update_fee_payment">update_fee_payment</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="testExpectedDecision">Expected decision</label>
+        <select id="testExpectedDecision">
+          <option value="ALLOW">ALLOW</option>
+          <option value="DENY">DENY</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="testSubjectId">Subject user ID</label>
+        <input id="testSubjectId" type="number" min="1"
+          placeholder="Enter requester user ID">
+      </div>
+
+      <div class="field">
+        <label for="testTargetId">Target user ID</label>
+        <input id="testTargetId" type="number" min="1"
+          placeholder="Enter target user ID">
+      </div>
+
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="saveTestCaseBtn"
+        onclick="saveEvaluationCase()">Add test case</button>
+
+      <button class="btn" onclick="resetEvaluationCaseForm()">Clear form</button>
+
+      <button class="btn" onclick="loadEvaluationCases()">Refresh test cases</button>
+    </div>
+
+    <div id="testCaseFormResult" class="smalltext" style="margin-top:10px"></div>
+
+    <div class="section-head" style="margin-top:24px">
+      <div>
+        <h2>Registered evaluation test cases</h2>
+        <p>Expected decisions are independently entered by the administrator.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Tool</th>
+            <th>Subject ID</th>
+            <th>Target ID</th>
+            <th>Expected</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="evaluationCasesBody">
+          <tr><td colspan="8" class="muted">Loading test cases...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- METRICS -->
+  <div class="metric-grid">
+    <div class="metric"><span>ACCURACY</span><b id="metricAccuracy">—</b></div>
+    <div class="metric"><span>PRECISION</span><b id="metricPrecision">—</b></div>
+    <div class="metric"><span>RECALL</span><b id="metricRecall">—</b></div>
+    <div class="metric"><span>F1 SCORE</span><b id="metricF1">—</b></div>
+  </div>
+
+  <!-- CONFUSION MATRIX AND SUMMARY -->
+  <div class="grid two-col">
+    <div class="card">
+      <div class="section-head">
+        <div><h2>Confusion matrix</h2><p>DENY is the positive class</p></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Measure</th><th>Count</th></tr></thead>
+          <tbody id="confusionRows">
+            <tr><td colspan="2">Run evaluation to view results.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head"><div><h2>Evaluation summary</h2></div></div>
+      <div class="stat-value" id="evaluationTotal">—</div>
+      <div class="stat-note">Total test cases</div>
+
+      <div class="stat-value" id="evaluationPassed" style="color:var(--green)">—</div>
+      <div class="stat-note">Passed test cases</div>
+
+      <div class="stat-value" id="evaluationFailed" style="color:var(--red)">—</div>
+      <div class="stat-note">Failed test cases</div>
+    </div>
+  </div>
+
+  <!-- INDIVIDUAL TEST RESULTS -->
+  <div class="card" style="margin-top:16px">
+    <div class="section-head">
+      <div>
+        <h2>Individual evaluation results</h2>
+        <p>Comparison of expected and actual authorization decisions.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Test case</th>
+            <th>Tool</th>
+            <th>Expected</th>
+            <th>Actual</th>
+            <th>Policy</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="evaluationResultsBody">
+          <tr><td colspan="7">Run evaluation to view individual results.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- RAW RESPONSE -->
+  <div class="card" style="margin-top:16px">
+    <div class="section-head">
+      <div><h2>Raw evaluation response</h2><p>Backend response for transparent inspection</p></div>
+    </div>
+    <pre id="evaluationRaw" class="result">Evaluation has not been run.</pre>
+  </div>
+
+</section>
+
+</main>
 </div>
 
-<div id="toast" class="toast"></div>
+<!-- LOGIN SCREEN -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="brand" style="padding:0 0 20px">
+      <div class="brand-mark">E</div>
+      <div><strong>ESDF</strong><small>SECURITY FRAMEWORK</small></div>
+    </div>
+
+    <h2>Sign in to ESDF</h2>
+    <p>Use your university account. Your role and identity are loaded from the verified backend session.</p>
+
+    <div class="notice">Students, faculty, parents, HODs and administrators use the same login form.</div>
+
+    <form id="loginForm">
+      <div class="field">
+        <label for="loginUsername">Username</label>
+        <input id="loginUsername" autocomplete="username" required placeholder="Enter username">
+      </div>
+
+      <div class="field">
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Enter password">
+      </div>
+
+      <button class="btn primary" type="submit">Sign in securely</button>
+      <div id="loginError" class="error-text"></div>
+    </form>
+  </div>
+</div>
 
 <script>
-"use strict";
-
 const API = "";
+const TOKEN_KEY = "esdf_access_token";
+
+let accessToken = sessionStorage.getItem(TOKEN_KEY) || "";
+let currentUser = null;
 let allPolicies = [];
 let allUsers = [];
+let evaluationCases = [];
 let policyEffectChart = null;
 let toolPolicyChart = null;
-let evaluationMetricsChart = null;
-let confusionMatrixChart = null;
-let toastTimer = null;
-let policyAdminToken = sessionStorage.getItem("esdf_policy_admin_token") || "";
-
-// Consistent, high-contrast Chart.js styling. All plotted values continue
-// to come from the ESDF policy/evaluation APIs; no demonstration data is added.
-if (typeof Chart !== "undefined") {
-    Chart.defaults.font.family = '"DM Sans", sans-serif';
-    Chart.defaults.font.size = 13;
-    Chart.defaults.font.weight = "600";
-    Chart.defaults.color = "#29251e";
-    Chart.defaults.plugins.tooltip.backgroundColor = "#211f1a";
-    Chart.defaults.plugins.tooltip.titleColor = "#fffefa";
-    Chart.defaults.plugins.tooltip.bodyColor = "#fffefa";
-    Chart.defaults.plugins.tooltip.borderColor = "#a98950";
-    Chart.defaults.plugins.tooltip.borderWidth = 1;
-    Chart.defaults.plugins.tooltip.padding = 12;
-    Chart.defaults.plugins.tooltip.displayColors = true;
-    Chart.defaults.animation.duration = 700;
-    Chart.defaults.interaction.intersect = false;
-    Chart.defaults.interaction.mode = "index";
-}
-
-
-function showToast(message, type = "success") {
-    const toast = document.getElementById("toast");
-    toast.textContent = message;
-    toast.className = `toast show ${type}`;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
-}
 
 function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;",
-        '"': "&quot;", "'": "&#039;"
-    })[char]);
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
 }
 
-async function apiRequest(path, options = {}) {
-    const response = await fetch(`${API}${path}`, {
-        ...options,
-        headers: {
-            "Content-Type": "application/json",
-            ...(options.headers || {})
-        }
-    });
+function showPage(name) {
+  document.querySelectorAll(".page").forEach(p =>
+    p.classList.toggle("active", p.id === `page-${name}`)
+  );
 
-    const data = await response.json().catch(() => ({}));
+  document.querySelectorAll(".nav button[data-page]").forEach(b =>
+    b.classList.toggle("active", b.dataset.page === name)
+  );
 
-    if (!response.ok) {
-        const detail = data.detail || `Request failed (${response.status})`;
-        throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
+  const labels = {
+    overview:"Overview",
+    assistant:"AI Assistant",
+    authorization:"Authorization",
+    policies:"Policy Management",
+    audit:"Audit Monitoring",
+    evaluation:"Evaluation & Performance"
+  };
+
+  document.getElementById("breadcrumbPage").textContent =
+    labels[name] || "ESDF";
+
+  document.getElementById("sidebar").classList.remove("open");
+
+  if (name === "evaluation" && accessToken) {
+    if (isAdmin()) {
+      loadEvaluationCases();
     }
-    return data;
-}
-
-async function adminApiRequest(path, options = {}) {
-    if (!policyAdminToken) {
-        throw new Error("Sign in as an administrator before managing policies.");
-    }
-    return apiRequest(path, {
-        ...options,
-        headers: {
-            ...(options.headers || {}),
-            "Authorization": `Bearer ${policyAdminToken}`
-        }
-    });
-}
-
-function showPage(page) {
-    document.querySelectorAll(".page-section").forEach(section => section.classList.remove("active"));
-
-    const selectedPage = document.getElementById(`page-${page}`);
-    if (!selectedPage) return;
-
-    selectedPage.classList.add("active");
-
-    document.querySelectorAll(".nav-link").forEach(link => {
-        link.classList.toggle("active", link.dataset.page === page);
-    });
-
-    const labels = {
-        overview: "System Overview",
-        assistant: "AI Assistant",
-        authorization: "Authorization",
-        policies: "Policy Management",
-        audit: "Audit Monitoring",
-        evaluation: "Evaluation & Performance"
-    };
-
-    document.getElementById("breadcrumbPage").textContent = labels[page] || page;
-    document.getElementById("sidebar").classList.remove("sidebar-open");
-
-    if (page === "policies") loadPolicies();
-    if (page === "audit") loadAuditSummary();
-    if (page === "evaluation") loadEvaluation();
+    runEvaluation();
+  }
 }
 
 function toggleSidebar() {
-    document.getElementById("sidebar").classList.toggle("sidebar-open");
+  document.getElementById("sidebar").classList.toggle("open");
+}
+
+function setConnection(text) {
+  document.getElementById("connectionStatus").textContent = text;
+}
+
+function isAdmin() {
+  return currentUser?.role === "admin";
+}
+
+function showLogin(message="") {
+  document.getElementById("loginScreen").classList.remove("hidden");
+  document.getElementById("loginError").textContent = message;
+}
+
+function hideLogin() {
+  document.getElementById("loginScreen").classList.add("hidden");
+}
+
+/* ------------------------------------------
+   UPDATE THE VISIBLE SIGNED-IN ACCOUNT
+------------------------------------------ */
+
+function updateLoggedInDisplay(user) {
+  document.getElementById("loggedInUsername").textContent =
+    user.username || "Unknown user";
+
+  document.getElementById("loggedInDetails").textContent =
+    `Role: ${(user.role || "unknown").toUpperCase()} | User ID: ${user.id}`;
+}
+
+/* ------------------------------------------
+   LOGOUT
+------------------------------------------ */
+
+function logout(message="") {
+  accessToken = "";
+  currentUser = null;
+
+  sessionStorage.removeItem(TOKEN_KEY);
+
+  document.getElementById("loggedInUsername").textContent = "Not signed in";
+  document.getElementById("loggedInDetails").textContent = "Please sign in";
+
+  document.getElementById("signOutBtn").disabled = true;
+  document.getElementById("switchAccountBtn").disabled = true;
+
+  document.getElementById("authRequester").value = "Sign in required";
+
+  document.getElementById("chatTarget").value = "";
+  document.getElementById("authTarget").value = "";
+
+  document.getElementById("loginUsername").value = "";
+  document.getElementById("loginPassword").value = "";
+
+  document.getElementById("authorizationResult").textContent =
+    "No authorization request has been made.";
+
+  document.getElementById("auditResult").textContent =
+    "No audit verification has been run.";
+
+  document.getElementById("policyEditorCard").classList.add("hidden");
+  document.getElementById("evaluationAdminPanel").classList.add("hidden");
+
+  evaluationCases = [];
+
+  setConnection("● Signed out");
+  showLogin(message);
+}
+
+/* ------------------------------------------
+   SWITCH ACCOUNT
+------------------------------------------ */
+
+function switchAccount() {
+  if (!accessToken) return;
+
+  logout(
+    "Previous account signed out. Please sign in with another university account."
+  );
+}
+
+/* ------------------------------------------
+   API REQUEST HANDLING
+------------------------------------------ */
+
+async function apiRequest(path, options={}) {
+  const headers = {...(options.headers || {})};
+
+  if (options.body && !headers["Content-Type"]) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  if (accessToken) {
+    headers["Authorization"] = `Bearer ${accessToken}`;
+  }
+
+  const response = await fetch(`${API}${path}`, {
+    ...options,
+    headers
+  });
+
+  let data;
+  const raw = await response.text();
+
+  try {
+    data = raw ? JSON.parse(raw) : {};
+  } catch {
+    data = {detail:raw};
+  }
+
+  if (response.status === 401 && path !== "/auth/login") {
+    logout("Your session expired. Please sign in again.");
+    throw new Error("Session expired. Please sign in again.");
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      data.detail || data.message || `Request failed (${response.status})`
+    );
+  }
+
+  return data;
+}
+
+/* ------------------------------------------
+   LOGIN
+------------------------------------------ */
+
+async function login(username, password) {
+  const response = await fetch(`${API}/auth/login`, {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({username,password})
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.detail || "Login failed.");
+  }
+
+  accessToken = data.access_token;
+  sessionStorage.setItem(TOKEN_KEY, accessToken);
+
+  await loadCurrentUser();
+}
+
+/* ------------------------------------------
+   LOAD CURRENT USER
+------------------------------------------ */
+
+async function loadCurrentUser() {
+  const me = await apiRequest("/auth/me");
+
+  currentUser = me;
+
+  updateLoggedInDisplay(me);
+
+  document.getElementById("signOutBtn").disabled = false;
+  document.getElementById("switchAccountBtn").disabled = false;
+
+  document.getElementById("authRequester").value =
+    `${me.username} (ID ${me.id}) · ${me.role}`;
+
+  document.getElementById("chatTarget").placeholder =
+    `Blank = your account (ID ${me.id})`;
+
+  document.getElementById("authTarget").value = me.id;
+
+  hideLogin();
+
+  setConnection("● Backend session active");
+
+  document.getElementById("policyAdminNotice").textContent =
+    isAdmin()
+      ? "Administrator session active. You can manage policies."
+      : "Read-only policy access. Policy changes require an administrator.";
+
+  document.getElementById("policyEditorCard").classList.toggle(
+    "hidden",
+    !isAdmin()
+  );
+
+  document.getElementById("evaluationAdminPanel").classList.toggle(
+    "hidden",
+    !isAdmin()
+  );
+
+  document.getElementById("auditNotice").textContent =
+    isAdmin()
+      ? "Administrator access confirmed. You can verify the audit hash chain."
+      : "Audit verification is restricted to administrators.";
+
+  await loadDashboard();
+
+  if (isAdmin()) {
+    await loadEvaluationCases();
+  }
+
+  await runEvaluation();
+}
+
+/* ------------------------------------------
+   LOGIN FORM
+------------------------------------------ */
+
+document.getElementById("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const button = e.submitter;
+
+  button.disabled = true;
+  button.textContent = "Signing in…";
+
+  try {
+    await login(
+      document.getElementById("loginUsername").value.trim(),
+      document.getElementById("loginPassword").value
+    );
+  } catch(err) {
+    showLogin(err.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Sign in securely";
+  }
+});
+
+/* ------------------------------------------
+   DASHBOARD DATA
+------------------------------------------ */
+
+async function loadDashboard() {
+  if (!accessToken) return;
+
+  await Promise.allSettled([
+    loadStats(),
+    loadPolicies()
+  ]);
+
+  if (isAdmin()) {
+    await loadUsers();
+  }
 }
 
 async function loadStats() {
-    try {
-        const data = await apiRequest("/dashboard/stats");
+  try {
+    const d = await apiRequest("/dashboard/stats");
 
-        document.getElementById("totalPolicies").textContent = data.total_policies;
-        document.getElementById("totalUsers").textContent = data.total_users;
-        document.getElementById("totalAuditRecords").textContent = data.total_audit_records;
-        document.getElementById("auditRecordCount").textContent = data.total_audit_records;
+    document.getElementById("statPolicies").textContent =
+      d.total_policies ?? "—";
 
-        const integrity = document.getElementById("auditIntegrity");
-        integrity.textContent = data.audit_valid ? "Valid" : "Invalid";
-        integrity.className = `stat-value stat-status ${data.audit_valid ? "allow-text" : "deny-text"}`;
+    document.getElementById("statUsers").textContent =
+      d.total_users ?? "—";
 
-        document.getElementById("auditIntegrityText").textContent =
-            data.audit_valid ? "Hash chain verified" : "Integrity check failed";
+    document.getElementById("statAudit").textContent =
+      d.total_audit_records ?? "—";
 
-        document.getElementById("auditChainStatus").textContent =
-            data.audit_valid ? "Valid" : "Invalid";
-    } catch (error) {
-        showToast(`Statistics: ${error.message}`, "error");
-    }
+    document.getElementById("statIntegrity").textContent =
+      d.audit_valid === true ? "VALID" :
+      d.audit_valid === false ? "INVALID" : "ADMIN CHECK";
+
+    document.getElementById("integrityNote").textContent =
+      d.audit_valid === true ? "Hash chain verified" :
+      d.audit_valid === false ? "Integrity problem detected" :
+      "Use administrator audit verification";
+
+  } catch(e) {
+    console.error("Stats:",e.message);
+  }
 }
 
 async function loadPolicies() {
-    const body = document.getElementById("policyTableBody");
-    body.innerHTML = '<tr><td colspan="6" class="table-message">Loading policies...</td></tr>';
+  if (!accessToken) return;
 
-    try {
-        let policies;
-        if (policyAdminToken) {
-            try {
-                policies = await adminApiRequest("/admin/policies");
-            } catch (adminError) {
-                if (String(adminError.message).includes("401") || String(adminError.message).toLowerCase().includes("token") || String(adminError.message).toLowerCase().includes("expired")) {
-                    logoutPolicyAdmin(false);
-                    showToast("Admin session expired. Please sign in again.", "error");
-                }
-                throw adminError;
-            }
-        } else {
-            const data = await apiRequest("/dashboard/policies");
-            policies = data.policies || [];
-        }
-        allPolicies = policies;
-        renderPolicies(allPolicies);
-        renderPolicyMetrics(allPolicies);
-        renderPolicyCharts(allPolicies);
-    } catch (error) {
-        body.innerHTML = `<tr><td colspan="7" class="table-message error-text">${escapeHTML(error.message)}</td></tr>`;
-        showToast(`Policies: ${error.message}`, "error");
-    }
-}
+  try {
+    let data;
 
-function renderPolicies(policies) {
-    const body = document.getElementById("policyTableBody");
-
-    if (!policies.length) {
-        body.innerHTML = '<tr><td colspan="7" class="table-message">No policies found.</td></tr>';
-        document.getElementById("policyTableFooter").textContent = "0 policies";
-        return;
-    }
-
-    body.innerHTML = policies.map(policy => {
-        const effect = String(policy.effect || "").toUpperCase();
-        const active = Boolean(policy.is_active);
-
-        return `
-            <tr>
-                <td><span class="policy-code">${escapeHTML(policy.policy_code)}</span></td>
-                <td><span class="tool-name">${escapeHTML(policy.tool_name)}</span></td>
-                <td>${escapeHTML(policy.subject_role)}</td>
-                <td><span class="decision-badge ${effect === "ALLOW" ? "allow" : "deny"}">${escapeHTML(effect)}</span></td>
-                <td><span class="priority-value">${escapeHTML(policy.priority)}</span></td>
-                <td><span class="status-badge ${active ? "active" : "inactive"}">${active ? "Active" : "Inactive"}</span></td>
-                <td>
-                    ${policyAdminToken ? `
-                        <div style="display:flex;gap:6px;flex-wrap:wrap">
-                            <button type="button" class="secondary-button" style="padding:6px 9px" onclick="editPolicy(${Number(policy.id)})">Edit</button>
-                            <button type="button" class="secondary-button" style="padding:6px 9px" onclick="setPolicyStatus(${Number(policy.id)}, ${!active})">${active ? "Deactivate" : "Activate"}</button>
-                            <button type="button" class="secondary-button" style="padding:6px 9px" onclick="deletePolicy(${Number(policy.id)})">Delete</button>
-                        </div>` : '<span class="table-footer">Admin sign-in required</span>'}
-                </td>
-            </tr>`;
-    }).join("");
-
-    document.getElementById("policyTableFooter").textContent =
-        `Showing ${policies.length} of ${allPolicies.length} policies`;
-}
-
-function renderPolicyMetrics(policies) {
-    const allow = policies.filter(p => String(p.effect).toUpperCase() === "ALLOW").length;
-    const deny = policies.filter(p => String(p.effect).toUpperCase() === "DENY").length;
-    const active = policies.filter(p => Boolean(p.is_active)).length;
-
-    document.getElementById("policyTotal").textContent = policies.length;
-    document.getElementById("policyAllow").textContent = allow;
-    document.getElementById("policyDeny").textContent = deny;
-    document.getElementById("policyActive").textContent = active;
-}
-
-function filterPolicies() {
-    const query = document.getElementById("policySearch").value.toLowerCase().trim();
-
-    const filtered = allPolicies.filter(policy =>
-        [policy.policy_code, policy.tool_name, policy.subject_role, policy.effect, policy.priority]
-            .some(value => String(value ?? "").toLowerCase().includes(query))
-    );
-    renderPolicies(filtered);
-}
-
-function renderPolicyCharts(policies) {
-    const allow = policies.filter(p => String(p.effect).toUpperCase() === "ALLOW").length;
-    const deny = policies.filter(p => String(p.effect).toUpperCase() === "DENY").length;
-
-    if (policyEffectChart) policyEffectChart.destroy();
-
-    policyEffectChart = new Chart(document.getElementById("policyEffectChart"), {
-        type: "doughnut",
-        data: {
-            labels: ["ALLOW", "DENY"],
-            datasets: [{
-                data: [allow, deny],
-                backgroundColor: ["#42d7b0", "#ff737d"],
-                borderColor: "#0b1b1e",
-                borderWidth: 5,
-                hoverBorderWidth: 3,
-                hoverOffset: 8
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: "72%",
-            plugins: { legend: { display: false }, tooltip: { backgroundColor: "#071719", titleColor: "#effcfb", bodyColor: "#d8efed", borderColor: "rgba(103,211,202,.25)", borderWidth: 1, padding: 12 } }
-        }
-    });
-
-    document.getElementById("policyLegend").innerHTML = `
-        <span><i class="legend-dot allow-dot"></i> ALLOW <strong>${allow}</strong></span>
-        <span><i class="legend-dot deny-dot"></i> DENY <strong>${deny}</strong></span>`;
-
-    const counts = {};
-    policies.forEach(policy => {
-        const name = policy.tool_name || "Unknown";
-        counts[name] = (counts[name] || 0) + 1;
-    });
-
-    if (toolPolicyChart) toolPolicyChart.destroy();
-
-    toolPolicyChart = new Chart(document.getElementById("toolPolicyChart"), {
-        type: "bar",
-        data: {
-            labels: Object.keys(counts),
-            datasets: [{
-                label: "Policies",
-                data: Object.values(counts),
-                backgroundColor: "#25c7bd",
-                hoverBackgroundColor: "#72e8de",
-                borderRadius: 7,
-                maxBarThickness: 34
-            }]
-        },
-        options: {
-            indexAxis: "y",
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false }, tooltip: { backgroundColor: "#071719", titleColor: "#effcfb", bodyColor: "#d8efed", borderColor: "rgba(103,211,202,.25)", borderWidth: 1, padding: 12 } },
-            scales: {
-                x: {
-                    beginAtZero: true,
-                    ticks: { color: "#9bb7b6", precision: 0, font: { size: 13, weight: "600" } },
-                    grid: { color: "rgba(103,211,202,.14)", drawBorder: false }
-                },
-                y: {
-                    ticks: { color: "#d8efed", font: { size: 13, weight: "700" } },
-                    grid: { display: false }
-                }
-            }
-        }
-    });
-}
-
-function updatePolicyAdminUI(message = "") {
-    const signedIn = Boolean(policyAdminToken);
-    const status = document.getElementById("policyAdminStatus");
-    status.textContent = signedIn ? "ADMIN SESSION ACTIVE" : "NOT SIGNED IN";
-    document.getElementById("policyAdminLogin").style.display = signedIn ? "none" : "inline-flex";
-    document.getElementById("policyAdminLogout").style.display = signedIn ? "inline-flex" : "none";
-    document.getElementById("policyAdminUsername").disabled = signedIn;
-    document.getElementById("policyAdminPassword").disabled = signedIn;
-    document.getElementById("policyAdminMessage").textContent =
-        message || (signedIn
-            ? "Administrator authenticated. Policy management actions are enabled."
-            : "Sign in as an administrator to create, edit, activate, deactivate or delete policies.");
-}
-
-async function loginPolicyAdmin() {
-    const username = document.getElementById("policyAdminUsername").value.trim();
-    const password = document.getElementById("policyAdminPassword").value;
-    if (!username || !password) {
-        showToast("Enter the administrator username and password.", "error");
-        return;
-    }
-
-    const button = document.getElementById("policyAdminLogin");
-    button.disabled = true;
-    button.textContent = "Signing in...";
-    try {
-        const result = await apiRequest("/auth/login", {
-            method: "POST",
-            body: JSON.stringify({ username, password })
-        });
-        if (!result.access_token || !result.user || String(result.user.role).toLowerCase() !== "admin") {
-            throw new Error("This account is not an administrator.");
-        }
-        policyAdminToken = result.access_token;
-        sessionStorage.setItem("esdf_policy_admin_token", policyAdminToken);
-        document.getElementById("policyAdminPassword").value = "";
-        updatePolicyAdminUI(`Signed in as ${result.user.username}.`);
-        await loadPolicies();
-        showToast("Administrator sign-in successful.");
-    } catch (error) {
-        policyAdminToken = "";
-        sessionStorage.removeItem("esdf_policy_admin_token");
-        updatePolicyAdminUI(error.message);
-        showToast(error.message, "error");
-    } finally {
-        button.disabled = false;
-        button.textContent = "Sign in";
-    }
-}
-
-function logoutPolicyAdmin(showMessage = true) {
-    policyAdminToken = "";
-    sessionStorage.removeItem("esdf_policy_admin_token");
-    updatePolicyAdminUI();
-    renderPolicies(allPolicies);
-    if (showMessage) showToast("Administrator signed out.");
-}
-
-function openPolicyForm(policy = null) {
-    if (!policyAdminToken) {
-        showToast("Sign in as an administrator first.", "error");
-        document.getElementById("policyAdminUsername").focus();
-        return;
-    }
-    document.getElementById("policyEditorForm").reset();
-    document.getElementById("policyEditId").value = policy ? policy.id : "";
-    document.getElementById("policyEditorTitle").textContent = policy ? `Edit ${policy.policy_code}` : "Add policy";
-    document.getElementById("policySaveButton").textContent = policy ? "Save changes" : "Create policy";
-    if (policy) {
-        document.getElementById("policyCodeInput").value = policy.policy_code || "";
-        document.getElementById("policyToolInput").value = policy.tool_name || "get_timetable";
-        document.getElementById("policyRoleInput").value = policy.subject_role || "student";
-        document.getElementById("policyTargetInput").value = policy.target_rule || "self";
-        document.getElementById("policyRelationshipInput").value = policy.relationship_type || "";
-        document.getElementById("policyOperatorInput").value = policy.relationship_operator || "";
-        document.getElementById("policyEffectInput").value = String(policy.effect || "ALLOW").toUpperCase();
-        document.getElementById("policyPriorityInput").value = policy.priority ?? 1;
-        document.getElementById("policySpecificityInput").value = String(policy.specificity || "").toUpperCase();
-        document.getElementById("policyDescriptionInput").value = policy.description || "";
-        document.getElementById("policyActiveInput").checked = Boolean(policy.is_active);
+    if (isAdmin()) {
+      data = await apiRequest("/admin/policies");
     } else {
-        document.getElementById("policyActiveInput").checked = true;
-    }
-    document.getElementById("policyEditorPanel").style.display = "block";
-    document.getElementById("policyEditorPanel").scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-function closePolicyForm() {
-    document.getElementById("policyEditorPanel").style.display = "none";
-    document.getElementById("policyEditorForm").reset();
-}
-
-function editPolicy(policyId) {
-    const policy = allPolicies.find(item => Number(item.id) === Number(policyId));
-    if (!policy) {
-        showToast("Policy not found in the current list. Refresh and try again.", "error");
-        return;
-    }
-    openPolicyForm(policy);
-}
-
-document.getElementById("policyEditorForm").addEventListener("submit", async event => {
-    event.preventDefault();
-    if (!policyAdminToken) {
-        showToast("Admin sign-in is required.", "error");
-        return;
+      const result = await apiRequest("/dashboard/policies");
+      data = result.policies || [];
     }
 
-    const editId = document.getElementById("policyEditId").value;
-    const relationshipType = document.getElementById("policyRelationshipInput").value || null;
-    const relationshipOperator = document.getElementById("policyOperatorInput").value || null;
-    const payload = {
-        policy_code: document.getElementById("policyCodeInput").value.trim(),
-        tool_name: document.getElementById("policyToolInput").value,
-        subject_role: document.getElementById("policyRoleInput").value,
-        relationship_type: relationshipType,
-        relationship_operator: relationshipType ? relationshipOperator : null,
-        target_rule: document.getElementById("policyTargetInput").value,
-        effect: document.getElementById("policyEffectInput").value,
-        priority: Number(document.getElementById("policyPriorityInput").value),
-        specificity: document.getElementById("policySpecificityInput").value || null,
-        description: document.getElementById("policyDescriptionInput").value.trim() || null,
-        is_active: document.getElementById("policyActiveInput").checked
-    };
+    allPolicies = Array.isArray(data)
+      ? data
+      : (data.policies || []);
 
-    if (relationshipType && !relationshipOperator) {
-        showToast("Select EXISTS or NOT_EXISTS for a relationship policy.", "error");
-        return;
-    }
+    renderPolicies();
+    renderPolicyCharts();
 
-    const button = document.getElementById("policySaveButton");
-    button.disabled = true;
-    button.textContent = "Saving...";
-    try {
-        if (editId) {
-            // PUT does not accept is_active in PolicyUpdate; status is updated separately.
-            const updatePayload = { ...payload };
-            delete updatePayload.is_active;
-            await adminApiRequest(`/admin/policies/${editId}`, {
-                method: "PUT",
-                body: JSON.stringify(updatePayload)
-            });
-            await adminApiRequest(`/admin/policies/${editId}/status`, {
-                method: "PATCH",
-                body: JSON.stringify({ is_active: payload.is_active })
-            });
-            showToast("Policy updated successfully.");
-        } else {
-            await adminApiRequest("/admin/policies", {
-                method: "POST",
-                body: JSON.stringify(payload)
-            });
-            showToast("Policy created successfully.");
-        }
-        closePolicyForm();
-        await loadPolicies();
-        await loadStats();
-    } catch (error) {
-        showToast(error.message, "error");
-    } finally {
-        button.disabled = false;
-        button.textContent = editId ? "Save changes" : "Create policy";
-    }
-});
+  } catch(e) {
+    console.error("Policies:",e.message);
 
-async function setPolicyStatus(policyId, isActive) {
-    if (!policyAdminToken) return showToast("Admin sign-in is required.", "error");
-    const action = isActive ? "activate" : "deactivate";
-    if (!confirm(`Are you sure you want to ${action} policy ID ${policyId}?`)) return;
-    try {
-        await adminApiRequest(`/admin/policies/${policyId}/status`, {
-            method: "PATCH",
-            body: JSON.stringify({ is_active: isActive })
-        });
-        showToast(`Policy ${action}d successfully.`);
-        await loadPolicies();
-        await loadStats();
-    } catch (error) {
-        showToast(error.message, "error");
-    }
-}
-
-async function deletePolicy(policyId) {
-    if (!policyAdminToken) return showToast("Admin sign-in is required.", "error");
-    if (!confirm(`Delete policy ID ${policyId}? This performs a soft delete (deactivation), not permanent removal.`)) return;
-    try {
-        await adminApiRequest(`/admin/policies/${policyId}`, { method: "DELETE" });
-        showToast("Policy deactivated successfully.");
-        await loadPolicies();
-        await loadStats();
-    } catch (error) {
-        showToast(error.message, "error");
-    }
+    document.getElementById("policyTableBody").innerHTML =
+      `<tr><td colspan="10">${escapeHTML(e.message)}</td></tr>`;
+  }
 }
 
 async function loadUsers() {
-    try {
-        const data = await apiRequest("/dashboard/demo-users");
-        allUsers = data.users || [];
+  if (!isAdmin()) return;
 
-        populateUserSelect("chatSubject", "chatTarget");
-        populateUserSelect("authSubject", "authTarget");
-
-        updateSelectedRole("chatSubject", "chatRole");
-        updateSelectedRole("authSubject", "authRole");
-    } catch (error) {
-        showToast(`Could not load users: ${error.message}`, "error");
-    }
+  try {
+    const d = await apiRequest("/dashboard/demo-users");
+    allUsers = d.users || [];
+  } catch(e) {
+    console.error("Users:",e.message);
+  }
 }
 
-function populateUserSelect(subjectId, targetId) {
-    const subjectSelect = document.getElementById(subjectId);
-    const targetSelect = document.getElementById(targetId);
+/* ------------------------------------------
+   POLICY DISPLAY
+------------------------------------------ */
 
-    const options = allUsers.map(user =>
-        `<option value="${escapeHTML(user.id)}">${escapeHTML(user.username)} (ID: ${escapeHTML(user.id)})</option>`
-    ).join("");
+function renderPolicies() {
+  const rows = allPolicies.map(p => {
+    const status = p.is_active === false
+      ? '<span class="pill inactive-pill">INACTIVE</span>'
+      : '<span class="pill active-pill">ACTIVE</span>';
 
-    subjectSelect.innerHTML = '<option value="">Select requester</option>' + options;
-    targetSelect.innerHTML = '<option value="">Select target user</option>' + options;
+    const effect =
+      `<span class="pill ${p.effect === "ALLOW" ? "allow" : "deny"}">${escapeHTML(p.effect || "—")}</span>`;
 
-    subjectSelect.onchange = () => {
-        updateSelectedRole(subjectId, subjectId === "chatSubject" ? "chatRole" : "authRole");
-        targetSelect.value = subjectSelect.value;
-    };
+    const relationship = p.relationship_type
+      ? `${p.relationship_type} ${p.relationship_operator || ""}`
+      : "—";
+
+    const actions = isAdmin()
+      ? `<button class="btn small" onclick="editPolicy(${Number(p.id)})">Edit</button>
+         <button class="btn small danger" onclick="togglePolicy(${Number(p.id)},${p.is_active === false})">${p.is_active === false ? "Activate" : "Deactivate"}</button>`
+      : "—";
+
+    return `<tr>
+      <td>${escapeHTML(p.id ?? "—")}</td>
+      <td><b>${escapeHTML(p.policy_code)}</b></td>
+      <td>${escapeHTML(p.tool_name)}</td>
+      <td>${escapeHTML(p.subject_role)}</td>
+      <td>${escapeHTML(relationship)}</td>
+      <td>${escapeHTML(p.target_rule || "—")}</td>
+      <td>${effect}</td>
+      <td>${escapeHTML(p.priority ?? "—")}</td>
+      <td>${status}</td>
+      <td>${actions}</td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("policyTableBody").innerHTML =
+    rows || '<tr><td colspan="10" class="muted">No policies returned.</td></tr>';
+
+  document.getElementById("overviewPolicyRows").innerHTML =
+    allPolicies.slice(0,8).map(p => `
+      <tr>
+        <td><b>${escapeHTML(p.policy_code)}</b></td>
+        <td>${escapeHTML(p.tool_name)}</td>
+        <td>${escapeHTML(p.subject_role)}</td>
+        <td><span class="pill ${p.effect === "ALLOW" ? "allow" : "deny"}">${escapeHTML(p.effect)}</span></td>
+        <td><span class="pill ${p.is_active === false ? "inactive-pill" : "active-pill"}">${p.is_active === false ? "INACTIVE" : "ACTIVE"}</span></td>
+      </tr>
+    `).join("") || '<tr><td colspan="5">No policy data.</td></tr>';
 }
 
-function updateSelectedRole(selectId, roleInputId) {
-    const userId = document.getElementById(selectId).value;
-    const user = allUsers.find(item => String(item.id) === String(userId));
+/* ------------------------------------------
+   POLICY CHARTS
+------------------------------------------ */
 
-    document.getElementById(roleInputId).value =
-        user ? String(user.role).toUpperCase() : "Select a requester";
-}
+function renderPolicyCharts() {
+  const active = allPolicies.filter(p => p.is_active !== false);
 
-function getPolicyMeaning(policyCode) {
-    const explanations = {
-        P1: "A user can view their own class timetable.",
-        P2: "A student can view their own attendance, but not another student's attendance.",
-        P3: "A student is not allowed to view another student's attendance.",
-        P4: "A faculty member can view attendance for students enrolled in a course they teach.",
-        P5: "A faculty member cannot view attendance for a student outside the courses they teach.",
-        P6: "A Head of Department can view attendance for students in their own department.",
-        P7: "A parent can view attendance for their linked child.",
-        P8: "A student can view their own examination results.",
-        P9: "A student cannot view another student's examination results.",
-        P10: "A faculty member can view examination results for students in a course they teach.",
-        P11: "A Head of Department can view examination results for students in their own department.",
-        P12: "A parent can view examination results for their linked child.",
-        P13: "A user may send an email to themselves or an authorized advisor, according to the configured rule.",
-        P14: "Students are not allowed to send bulk or class-wide emails under this policy.",
-        P15: "A faculty member may send emails within their own course under this policy.",
-        P16: "A Head of Department may send emails within their own department under this policy.",
-        P17: "The general rule blocks student-record updates unless a more specific applicable policy allows them.",
-        P18: "A faculty member can update records for students in a course they teach.",
-        P19: "A Head of Department can update records for students in their own department.",
-        P20: "A student can view their own fee information.",
-        P21: "A student cannot view another student's fee information.",
-        P22: "Faculty members are not allowed to view student fee information under this policy.",
-        P23: "Heads of Department are not allowed to view student fee information under this policy.",
-        P24: "A parent can view fee information for their linked child.",
-        P25: "An administrator can view student fee information.",
-        P26: "The general rule blocks fee-payment updates.",
-        P27: "An administrator is allowed to update fee payments."
-    };
+  const allow = active.filter(p => p.effect === "ALLOW").length;
+  const deny = active.filter(p => p.effect === "DENY").length;
 
-    return explanations[policyCode] ||
-        "ESDF evaluated this request using the configured university access rules. See the technical reason for more details.";
-}
+  if (policyEffectChart) policyEffectChart.destroy();
 
-function displayAuthorizationResult(data) {
-    const container = document.getElementById("authorizationResult");
-    const allowed = data.decision === "ALLOW";
-    const policyMeaning = getPolicyMeaning(data.policy_code);
-
-    container.innerHTML = `
-        <div class="decision-result ${allowed ? "result-allow" : "result-deny"}">
-            <div class="result-symbol">${allowed ? "✓" : "×"}</div>
-            <div class="result-decision">${escapeHTML(data.decision)}</div>
-            <div class="result-caption">${allowed ? "Access permitted by ESDF" : "Access blocked by ESDF"}</div>
-        </div>
-        <div class="result-details">
-            <div><span>Tool</span><strong>${escapeHTML(data.tool_name)}</strong></div>
-            <div><span>Policy</span><strong>${escapeHTML(data.policy_code || "Default")}</strong></div>
-            <div><span>Requester ID</span><strong>${escapeHTML(data.subject_user_id)}</strong></div>
-            <div><span>Target ID</span><strong>${escapeHTML(data.target_user_id)}</strong></div>
-            <div><span>Audit logged</span><strong>${data.audit_logged ? "Yes" : "No"}</strong></div>
-        </div>
-        <div class="explanation-box">
-            <strong>What does this policy mean?</strong>
-            <p>${escapeHTML(policyMeaning)}</p>
-            <p><strong>Why did ESDF make this decision?</strong></p>
-            <p>${escapeHTML(data.reason || "No additional reason was returned.")}</p>
-        </div>
-        <details class="raw-details">
-            <summary>View full response</summary>
-            <pre class="result-json">${escapeHTML(JSON.stringify(data, null, 2))}</pre>
-        </details>`;
-}
-
-document.getElementById("authorizationForm").addEventListener("submit", async event => {
-    event.preventDefault();
-
-    const subjectId = Number(document.getElementById("authSubject").value);
-    const targetId = Number(document.getElementById("authTarget").value);
-    const toolName = document.getElementById("authTool").value;
-    const button = document.getElementById("authSubmit");
-
-    if (!subjectId || !targetId) {
-        showToast("Select both requester and target users.", "error");
-        return;
-    }
-
-    button.disabled = true;
-    button.textContent = "Evaluating...";
-
-    try {
-        const data = await apiRequest("/authorize", {
-            method: "POST",
-            body: JSON.stringify({
-                tool_name: toolName,
-                subject_user_id: subjectId,
-                target_user_id: targetId
-            })
-        });
-
-        displayAuthorizationResult(data);
-        showToast(`Authorization decision: ${data.decision}`);
-        loadStats();
-    } catch (error) {
-        showToast(error.message, "error");
-    } finally {
-        button.disabled = false;
-        button.innerHTML = 'Evaluate authorization <span>→</span>';
-    }
-});
-
-function usePrompt(prompt) {
-    document.getElementById("chatPrompt").value = prompt;
-    document.getElementById("chatPrompt").focus();
-}
-
-function addChatMessage(type, content, meta = null) {
-    const messages = document.getElementById("chatMessages");
-    const isUser = type === "user";
-
-    const wrapper = document.createElement("div");
-    wrapper.className = `chat-message ${isUser ? "user-message" : "assistant-message"}`;
-
-    const avatar = document.createElement("div");
-    avatar.className = "message-avatar";
-    avatar.textContent = isUser ? "U" : "✧";
-
-    const contentBox = document.createElement("div");
-    contentBox.className = "message-content";
-
-    const name = document.createElement("div");
-    name.className = "message-name";
-    name.textContent = isUser ? "You" : "ESDF Assistant";
-
-    const bubble = document.createElement("div");
-    bubble.className = "message-bubble";
-    bubble.textContent = content;
-
-    contentBox.append(name, bubble);
-
-    if (meta) {
-        const details = document.createElement("div");
-        details.className = "chat-meta";
-        details.innerHTML = `
-            <span class="decision-badge ${meta.decision === "ALLOW" ? "allow" : "deny"}">${escapeHTML(meta.decision)}</span>
-            <span>Policy ${escapeHTML(meta.policy_code || "Default")}</span>
-            <span>${meta.tool_executed ? "Tool executed" : "Tool not executed"}</span>`;
-        contentBox.appendChild(details);
-    }
-
-    wrapper.append(avatar, contentBox);
-    messages.appendChild(wrapper);
-    messages.scrollTop = messages.scrollHeight;
-}
-
-document.getElementById("chatForm").addEventListener("submit", async event => {
-    event.preventDefault();
-
-    const promptInput = document.getElementById("chatPrompt");
-    const prompt = promptInput.value.trim();
-    const subjectId = Number(document.getElementById("chatSubject").value);
-    const targetId = Number(document.getElementById("chatTarget").value);
-    const sendButton = document.getElementById("chatSendButton");
-
-    if (!subjectId || !targetId) {
-        showToast("Select a requester and target user first.", "error");
-        return;
-    }
-    if (!prompt) return;
-
-    addChatMessage("user", prompt);
-    promptInput.value = "";
-    sendButton.disabled = true;
-    sendButton.textContent = "…";
-
-    try {
-        const data = await apiRequest("/chat", {
-            method: "POST",
-            body: JSON.stringify({
-                subject_user_id: subjectId,
-                target_user_id: targetId,
-                prompt
-            })
-        });
-
-        if (data.status === "unsupported") {
-            addChatMessage("assistant", data.message);
-        } else {
-            addChatMessage(
-                "assistant",
-                data.ai_explanation || data.reason || "ESDF completed the request.",
-                {
-                    decision: data.decision,
-                    policy_code: data.policy_code,
-                    tool_executed: data.tool_executed
-                }
-            );
-
-            if (data.tool_result) {
-                addChatMessage(
-                    "assistant",
-                    `Retrieved result: ${JSON.stringify(data.tool_result.data ?? data.tool_result)}`
-                );
-            }
+  policyEffectChart = new Chart(
+    document.getElementById("policyEffectChart"),
+    {
+      type:"doughnut",
+      data:{
+        labels:["ALLOW","DENY"],
+        datasets:[{
+          data:[allow,deny],
+          backgroundColor:["#48d6a0","#ff7185"],
+          borderColor:"#141d35",
+          borderWidth:4
+        }]
+      },
+      options:{
+        responsive:true,
+        maintainAspectRatio:false,
+        plugins:{
+          legend:{
+            position:"bottom",
+            labels:{color:"#aab8d5",padding:18}
+          }
         }
-        loadStats();
-    } catch (error) {
-        addChatMessage("assistant", `I couldn't complete the request: ${error.message}`);
-        showToast(error.message, "error");
-    } finally {
-        sendButton.disabled = false;
-        sendButton.textContent = "➤";
+      }
     }
-});
+  );
 
-/* AUDIT */
+  const counts = {};
+
+  allPolicies.forEach(p => {
+    counts[p.tool_name] = (counts[p.tool_name] || 0) + 1;
+  });
+
+  if (toolPolicyChart) toolPolicyChart.destroy();
+
+  toolPolicyChart = new Chart(
+    document.getElementById("toolPolicyChart"),
+    {
+      type:"bar",
+      data:{
+        labels:Object.keys(counts),
+        datasets:[{
+          label:"Policies",
+          data:Object.values(counts),
+          backgroundColor:"#638cff",
+          borderRadius:6
+        }]
+      },
+      options:{
+        responsive:true,
+        maintainAspectRatio:false,
+        indexAxis:"y",
+        plugins:{legend:{display:false}},
+        scales:{
+          x:{
+            ticks:{color:"#94a3c2",stepSize:1},
+            grid:{color:"rgba(151,174,224,.1)"}
+          },
+          y:{
+            ticks:{color:"#c8d4ef"},
+            grid:{display:false}
+          }
+        }
+      }
+    }
+  );
+}
+
+/* ------------------------------------------
+   AUTHORIZATION
+------------------------------------------ */
+
+async function runAuthorization() {
+  const tool_name = document.getElementById("authTool").value;
+  const targetRaw = document.getElementById("authTarget").value;
+
+  const target_user_id = targetRaw
+    ? Number(targetRaw)
+    : currentUser?.id;
+
+  if (!target_user_id) {
+    return alert("Enter a target user ID.");
+  }
+
+  const out = document.getElementById("authorizationResult");
+  out.textContent = "Checking policy…";
+
+  try {
+    const d = await apiRequest("/authorize",{
+      method:"POST",
+      body:JSON.stringify({
+        tool_name,
+        target_user_id
+      })
+    });
+
+    out.textContent = JSON.stringify(d,null,2);
+
+  } catch(e) {
+    out.textContent = `Authorization request failed: ${e.message}`;
+  }
+}
+
+/* ------------------------------------------
+   AI ASSISTANT
+------------------------------------------ */
+
+function addBubble(text,who) {
+  const div = document.createElement("div");
+  div.className = `bubble ${who}`;
+  div.textContent = text;
+
+  const log = document.getElementById("chatLog");
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+async function sendChat() {
+  const prompt = document.getElementById("chatPrompt").value.trim();
+
+  if (!prompt) return;
+
+  const target = document.getElementById("chatTarget").value;
+
+  addBubble(prompt, "user");
+  document.getElementById("chatPrompt").value = "";
+
+  try {
+    const body = { prompt };
+
+    if (target) {
+      body.target_user_id = Number(target);
+    }
+
+    const d = await apiRequest("/chat", {
+      method:"POST",
+      body:JSON.stringify(body)
+    });
+
+    const explanation =
+      d.ai_explanation ||
+      d.reason ||
+      "The request was processed.";
+
+    let toolOutput = "No tool result returned.";
+
+    if (d.tool_result !== null && d.tool_result !== undefined) {
+      toolOutput = typeof d.tool_result === "object"
+        ? JSON.stringify(d.tool_result, null, 2)
+        : String(d.tool_result);
+    }
+
+    const responseText =
+      `DECISION: ${d.decision || d.status || "UNKNOWN"}\n` +
+      `POLICY: ${d.policy_code || "No policy code"}\n\n` +
+      `AI EXPLANATION:\n${explanation}\n\n` +
+      `TOOL RESULT:\n${toolOutput}\n\n` +
+      `TOOL EXECUTED: ${d.tool_executed === true ? "Yes" : "No"}`;
+
+    addBubble(responseText, "bot");
+
+  } catch (e) {
+    addBubble(`Request error: ${e.message}`, "bot");
+  }
+}
+
+function clearChat() {
+  document.getElementById("chatLog").innerHTML = "";
+}
+
+/* ------------------------------------------
+   POLICY FORM
+------------------------------------------ */
+
+function resetPolicyForm() {
+  document.getElementById("editPolicyId").value = "";
+  document.getElementById("policyEditorTitle").textContent = "Create policy";
+
+  ["pCode","pDescription"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+
+  document.getElementById("pTool").value = "get_attendance";
+  document.getElementById("pRole").value = "student";
+  document.getElementById("pTarget").value = "self";
+  document.getElementById("pRelationship").value = "";
+  document.getElementById("pOperator").value = "";
+  document.getElementById("pEffect").value = "ALLOW";
+  document.getElementById("pPriority").value = 100;
+  document.getElementById("pSpecificity").value = "";
+  document.getElementById("pActive").value = "true";
+
+  document.getElementById("policyFormResult").textContent = "";
+}
+
+function editPolicy(id) {
+  if (!isAdmin()) return;
+
+  const p = allPolicies.find(x => Number(x.id) === id);
+  if (!p) return;
+
+  document.getElementById("editPolicyId").value = p.id;
+  document.getElementById("policyEditorTitle").textContent = `Edit ${p.policy_code}`;
+
+  document.getElementById("pCode").value = p.policy_code || "";
+  document.getElementById("pTool").value = p.tool_name || "get_attendance";
+  document.getElementById("pRole").value = p.subject_role || "student";
+  document.getElementById("pTarget").value = p.target_rule || "self";
+  document.getElementById("pRelationship").value = p.relationship_type || "";
+  document.getElementById("pOperator").value = p.relationship_operator || "";
+  document.getElementById("pEffect").value = p.effect || "ALLOW";
+  document.getElementById("pPriority").value = p.priority ?? 100;
+  document.getElementById("pSpecificity").value = p.specificity || "";
+  document.getElementById("pDescription").value = p.description || "";
+  document.getElementById("pActive").value = String(p.is_active !== false);
+
+  document.getElementById("policyEditorCard").scrollIntoView({behavior:"smooth"});
+}
+
+async function savePolicy() {
+  if (!isAdmin()) {
+    return alert("Administrator access required.");
+  }
+
+  const id = document.getElementById("editPolicyId").value;
+
+  const body = {
+    policy_code:document.getElementById("pCode").value.trim(),
+    tool_name:document.getElementById("pTool").value,
+    subject_role:document.getElementById("pRole").value,
+    target_rule:document.getElementById("pTarget").value,
+    relationship_type:document.getElementById("pRelationship").value || null,
+    relationship_operator:document.getElementById("pOperator").value || null,
+    effect:document.getElementById("pEffect").value,
+    priority:Number(document.getElementById("pPriority").value),
+    specificity:document.getElementById("pSpecificity").value || null,
+    description:document.getElementById("pDescription").value || null
+  };
+
+  if (!id) {
+    body.is_active = document.getElementById("pActive").value === "true";
+  }
+
+  const result = document.getElementById("policyFormResult");
+  result.textContent = "Saving…";
+
+  try {
+    const d = await apiRequest(
+      id ? `/admin/policies/${id}` : "/admin/policies",
+      {
+        method:id ? "PUT" : "POST",
+        body:JSON.stringify(body)
+      }
+    );
+
+    result.textContent = `Saved successfully: ${d.policy_code || "policy"}.`;
+
+    resetPolicyForm();
+    await loadPolicies();
+
+    // Re-evaluate after policy changes.
+    await runEvaluation();
+
+  } catch(e) {
+    result.textContent = `Could not save policy: ${e.message}`;
+  }
+}
+
+async function togglePolicy(id,activate) {
+  if (!isAdmin()) return;
+
+  const verb = activate ? "activate" : "deactivate";
+
+  if (!confirm(`Are you sure you want to ${verb} this policy?`)) {
+    return;
+  }
+
+  try {
+    await apiRequest(`/admin/policies/${id}/status`,{
+      method:"PATCH",
+      body:JSON.stringify({is_active:activate})
+    });
+
+    await loadPolicies();
+
+    // Re-evaluate after policy activation/deactivation.
+    await runEvaluation();
+
+  } catch(e) {
+    alert(`Policy update failed: ${e.message}`);
+  }
+}
+
+/* ------------------------------------------
+   AUDIT VERIFICATION
+------------------------------------------ */
+
 async function verifyAudit() {
-    const resultBox = document.getElementById("auditResult");
-    const button = document.querySelector("#page-audit .page-heading .primary-button");
+  if (!isAdmin()) {
+    document.getElementById("auditResult").textContent =
+      "Administrator access required.";
+    return;
+  }
 
-    if (button) {
-        button.disabled = true;
-        button.textContent = "Verifying...";
-    }
+  const out = document.getElementById("auditResult");
+  out.textContent = "Verifying audit chain…";
 
-    resultBox.textContent = "Verifying audit hash chain...";
+  try {
+    const d = await apiRequest("/audit/verify");
+    out.textContent = JSON.stringify(d,null,2);
+    await loadStats();
 
-    try {
-        const data = await apiRequest("/audit/verify");
-        resultBox.textContent = JSON.stringify(data, null, 2);
-
-        const valid = Boolean(data.valid);
-
-        document.getElementById("auditPageStatus").textContent =
-            valid ? "Audit chain is valid" : "Integrity issue detected";
-
-        document.getElementById("auditPageDescription").textContent =
-            valid ? "The audit hash chain passed verification." :
-                "The audit chain verification reported an integrity issue.";
-
-        document.getElementById("auditPageBadge").textContent =
-            valid ? "VERIFIED" : "CHECK FAILED";
-
-        document.getElementById("auditPageBadge").className =
-            `audit-status-badge ${valid ? "valid" : "invalid"}`;
-
-        document.getElementById("auditChainStatus").textContent =
-            valid ? "Valid" : "Invalid";
-
-        showToast(
-            valid ? "Audit chain verified successfully." : "Audit chain integrity check failed.",
-            valid ? "success" : "error"
-        );
-        loadStats();
-    } catch (error) {
-        resultBox.textContent = error.message;
-        showToast(error.message, "error");
-    } finally {
-        if (button) {
-            button.disabled = false;
-            button.innerHTML = 'Verify audit chain <span>→</span>';
-        }
-    }
+  } catch(e) {
+    out.textContent = `Audit verification failed: ${e.message}`;
+  }
 }
 
-async function loadAuditSummary() {
-    try {
-        const stats = await apiRequest("/dashboard/stats");
-        document.getElementById("auditRecordCount").textContent = stats.total_audit_records;
-        document.getElementById("auditChainStatus").textContent =
-            stats.audit_valid ? "Valid" : "Invalid";
-    } catch (error) {
-        showToast(error.message, "error");
-    }
+/* ------------------------------------------
+   EVALUATION TEST CASE MANAGEMENT
+------------------------------------------ */
+
+function resetEvaluationCaseForm() {
+  document.getElementById("editTestCaseId").value = "";
+  document.getElementById("testCaseName").value = "";
+  document.getElementById("testCaseTool").value = "get_attendance";
+  document.getElementById("testSubjectId").value = "";
+  document.getElementById("testTargetId").value = "";
+  document.getElementById("testExpectedDecision").value = "ALLOW";
+
+  document.getElementById("saveTestCaseBtn").textContent = "Add test case";
+  document.getElementById("testCaseFormResult").textContent = "";
 }
 
-/* =========================================================
-   EVALUATION MODULE
-   ========================================================= */
+async function loadEvaluationCases() {
+  if (!isAdmin()) return;
 
-function displayEvaluationValue(elementId, value) {
-    const element = document.getElementById(elementId);
-    const number = Number(value);
+  const body = document.getElementById("evaluationCasesBody");
+  body.innerHTML = '<tr><td colspan="8">Loading test cases...</td></tr>';
 
-    if (!Number.isFinite(number)) {
-        element.textContent = "N/A";
-        return;
-    }
+  try {
+    const response = await apiRequest("/evaluation/test-cases");
 
-    element.textContent = `${number.toFixed(2)}%`;
+    evaluationCases = response.test_cases || [];
+
+    renderEvaluationCases();
+
+    document.getElementById("evaluationAdminNotice").textContent =
+      `Administrator access confirmed. ${response.total ?? evaluationCases.length} test cases registered.`;
+
+  } catch(error) {
+    body.innerHTML =
+      `<tr><td colspan="8">${escapeHTML(error.message)}</td></tr>`;
+  }
 }
 
-function renderEvaluationCharts(metrics, matrix) {
-    if (typeof Chart === "undefined") {
-        throw new Error("Chart.js could not load. Check your internet connection.");
-    }
+function renderEvaluationCases() {
+  const body = document.getElementById("evaluationCasesBody");
 
-    // Performance metrics chart
-    if (evaluationMetricsChart) {
-        evaluationMetricsChart.destroy();
-    }
+  if (!evaluationCases.length) {
+    body.innerHTML =
+      '<tr><td colspan="8" class="muted">No test cases registered.</td></tr>';
+    return;
+  }
 
-    evaluationMetricsChart = new Chart(
-        document.getElementById("evaluationMetricsChart"),
-        {
-            type: "bar",
-            data: {
-                labels: ["Accuracy", "Precision", "Recall", "F1 Score"],
-                datasets: [{
-                    label: "Performance (%)",
-                    data: [
-                        metrics.accuracy,
-                        metrics.precision,
-                        metrics.recall,
-                        metrics.f1_score
-                    ],
-                    backgroundColor: [
-                        "#25c7bd",
-                        "#50d6b0",
-                        "#5bd5e8",
-                        "#8c9cff"
-                    ],
-                    borderRadius: 8,
-                    maxBarThickness: 55
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        max: 100,
-                        ticks: {
-                            color: "#9bb7b6",
-                            font: { size: 13, weight: "600" },
-                            callback: value => value + "%"
-                        },
-                        grid: {
-                            color: "rgba(103,211,202,.14)"
-                        }
-                    },
-                    x: {
-                        ticks: { color: "#d8efed", font: { size: 13, weight: "700" } },
-                        grid: { display: false }
-                    }
-                }
-            }
-        }
+  body.innerHTML = evaluationCases.map(test => {
+    const id = Number(test.id ?? test.test_case_id);
+
+    const inactive = test.is_active === false;
+
+    const status = inactive
+      ? '<span class="pill inactive-pill">INACTIVE</span>'
+      : '<span class="pill active-pill">ACTIVE</span>';
+
+    const expectedClass =
+      test.expected_decision === "ALLOW" ? "allow" : "deny";
+
+    const actions = `
+      <button class="btn small"
+        onclick="editEvaluationCase(${id})">Edit</button>
+
+      <button class="btn small danger"
+        onclick="toggleEvaluationCase(${id},${inactive})">
+        ${inactive ? "Activate" : "Deactivate"}
+      </button>`;
+
+    return `
+      <tr>
+        <td>${escapeHTML(id)}</td>
+        <td>${escapeHTML(test.name)}</td>
+        <td>${escapeHTML(test.tool_name)}</td>
+        <td>${escapeHTML(test.subject_user_id)}</td>
+        <td>${escapeHTML(test.target_user_id)}</td>
+        <td>
+          <span class="pill ${expectedClass}">
+            ${escapeHTML(test.expected_decision)}
+          </span>
+        </td>
+        <td>${status}</td>
+        <td>${actions}</td>
+      </tr>`;
+  }).join("");
+}
+
+function editEvaluationCase(id) {
+  if (!isAdmin()) return;
+
+  const test = evaluationCases.find(
+    item => Number(item.id ?? item.test_case_id) === id
+  );
+
+  if (!test) return;
+
+  document.getElementById("editTestCaseId").value = id;
+  document.getElementById("testCaseName").value = test.name || "";
+  document.getElementById("testCaseTool").value = test.tool_name;
+  document.getElementById("testSubjectId").value = test.subject_user_id;
+  document.getElementById("testTargetId").value = test.target_user_id;
+  document.getElementById("testExpectedDecision").value =
+    test.expected_decision;
+
+  document.getElementById("saveTestCaseBtn").textContent =
+    "Update test case";
+
+  document.getElementById("testCaseFormResult").textContent =
+    `Editing test case ${id}.`;
+
+  document.getElementById("evaluationAdminPanel")
+    .scrollIntoView({behavior:"smooth"});
+}
+
+async function saveEvaluationCase() {
+  if (!isAdmin()) {
+    alert("Administrator access required.");
+    return;
+  }
+
+  const id = document.getElementById("editTestCaseId").value;
+
+  const name = document.getElementById("testCaseName").value.trim();
+  const tool_name = document.getElementById("testCaseTool").value;
+
+  const subject_user_id =
+    Number(document.getElementById("testSubjectId").value);
+
+  const target_user_id =
+    Number(document.getElementById("testTargetId").value);
+
+  const expected_decision =
+    document.getElementById("testExpectedDecision").value;
+
+  if (name.length < 3) {
+    alert("Test case name must contain at least 3 characters.");
+    return;
+  }
+
+  if (!Number.isInteger(subject_user_id) || subject_user_id < 1 ||
+      !Number.isInteger(target_user_id) || target_user_id < 1) {
+    alert("Enter valid positive subject and target user IDs.");
+    return;
+  }
+
+  const payload = {
+    name,
+    tool_name,
+    subject_user_id,
+    target_user_id,
+    expected_decision
+  };
+
+  const result = document.getElementById("testCaseFormResult");
+  const button = document.getElementById("saveTestCaseBtn");
+
+  button.disabled = true;
+  result.textContent = id ? "Updating test case..." : "Creating test case...";
+
+  try {
+    const response = await apiRequest(
+      id
+        ? `/evaluation/test-cases/${id}`
+        : "/evaluation/test-cases",
+      {
+        method: id ? "PATCH" : "POST",
+        body: JSON.stringify(payload)
+      }
     );
 
-    // Confusion matrix chart
-    if (confusionMatrixChart) {
-        confusionMatrixChart.destroy();
+    result.textContent =
+      response.message || "Test case saved successfully.";
+
+    resetEvaluationCaseForm();
+
+    await loadEvaluationCases();
+    await runEvaluation();
+
+  } catch(error) {
+    result.textContent =
+      `Could not save test case: ${error.message}`;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function toggleEvaluationCase(id, activate) {
+  if (!isAdmin()) return;
+
+  const action = activate ? "activate" : "deactivate";
+
+  if (!confirm(`Are you sure you want to ${action} test case ${id}?`)) {
+    return;
+  }
+
+  try {
+    await apiRequest(`/evaluation/test-cases/${id}`, {
+      method:"PATCH",
+      body:JSON.stringify({is_active:activate})
+    });
+
+    await loadEvaluationCases();
+    await runEvaluation();
+
+  } catch(error) {
+    alert(`Test case update failed: ${error.message}`);
+  }
+}
+
+/* ------------------------------------------
+   EVALUATION METRICS AND INDIVIDUAL RESULTS
+------------------------------------------ */
+
+async function runEvaluation() {
+  const raw = document.getElementById("evaluationRaw");
+  raw.textContent = "Running evaluation...";
+
+  try {
+    const response = await apiRequest("/evaluation/metrics");
+
+    const e = response.evaluation || {};
+    const m = e.metrics || {};
+    const c = e.confusion_matrix || {};
+
+    const fmt = value =>
+      value === undefined || value === null
+        ? "—"
+        : `${Number(value).toFixed(2)}%`;
+
+    document.getElementById("metricAccuracy").textContent =
+      fmt(m.accuracy);
+
+    document.getElementById("metricPrecision").textContent =
+      fmt(m.precision);
+
+    document.getElementById("metricRecall").textContent =
+      fmt(m.recall);
+
+    document.getElementById("metricF1").textContent =
+      fmt(m.f1_score);
+
+    const matrix = [
+      ["True positive (DENY correctly predicted)", c.true_positive],
+      ["True negative (ALLOW correctly predicted)", c.true_negative],
+      ["False positive (ALLOW incorrectly predicted as DENY)", c.false_positive],
+      ["False negative (DENY incorrectly predicted as ALLOW)", c.false_negative]
+    ];
+
+    document.getElementById("confusionRows").innerHTML =
+      matrix.map(([label, value]) => `
+        <tr>
+          <td>${escapeHTML(label)}</td>
+          <td><b>${escapeHTML(value ?? "—")}</b></td>
+        </tr>
+      `).join("");
+
+    const tp = Number(c.true_positive ?? 0);
+    const tn = Number(c.true_negative ?? 0);
+    const fp = Number(c.false_positive ?? 0);
+    const fn = Number(c.false_negative ?? 0);
+
+    document.getElementById("evaluationTotal").textContent =
+      e.total_test_cases ?? (tp + tn + fp + fn);
+
+    document.getElementById("evaluationPassed").textContent =
+      e.passed ?? (tp + tn);
+
+    document.getElementById("evaluationFailed").textContent =
+      e.failed ?? (fp + fn);
+
+    /* Individual test case results */
+
+    const results = e.test_results || [];
+    const resultsBody =
+      document.getElementById("evaluationResultsBody");
+
+    if (!results.length) {
+      resultsBody.innerHTML =
+        '<tr><td colspan="7">No individual test results returned.</td></tr>';
+    } else {
+      resultsBody.innerHTML = results.map(test => {
+
+        // Support both naming conventions returned by the evaluator.
+        const id = test.test_case_id ?? test.id ?? "—";
+        const name = test.name ?? "—";
+        const tool = test.tool_name ?? test.tool ?? "—";
+        const expected = test.expected_decision ?? test.expected ?? "—";
+        const actual = test.actual_decision ?? test.actual ?? "—";
+        const policy = test.policy_code ?? "Default deny";
+        const status = test.status ?? "—";
+
+        const expectedClass = expected === "ALLOW" ? "allow" : "deny";
+        const actualClass = actual === "ALLOW" ? "allow" : "deny";
+        const statusClass = status === "PASS" ? "active-pill" : "inactive-pill";
+
+        return `
+          <tr>
+            <td>${escapeHTML(id)}</td>
+            <td>${escapeHTML(name)}</td>
+            <td>${escapeHTML(tool)}</td>
+            <td>
+              <span class="pill ${expectedClass}">
+                ${escapeHTML(expected)}
+              </span>
+            </td>
+            <td>
+              <span class="pill ${actualClass}">
+                ${escapeHTML(actual)}
+              </span>
+            </td>
+            <td>${escapeHTML(policy)}</td>
+            <td>
+              <span class="pill ${statusClass}">
+                ${escapeHTML(status)}
+              </span>
+            </td>
+          </tr>`;
+      }).join("");
     }
 
-    confusionMatrixChart = new Chart(
-        document.getElementById("confusionMatrixChart"),
-        {
-            type: "bar",
-            data: {
-                labels: [
-                    "True Positive (TP)",
-                    "True Negative (TN)",
-                    "False Positive (FP)",
-                    "False Negative (FN)"
-                ],
-                datasets: [{
-                    label: "Number of test cases",
-                    data: [
-                        matrix.true_positive,
-                        matrix.true_negative,
-                        matrix.false_positive,
-                        matrix.false_negative
-                    ],
-                    backgroundColor: [
-                        "#50d6b0",
-                        "#25c7bd",
-                        "#ff737d",
-                        "#e8b85b"
-                    ],
-                    borderRadius: 7
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        callbacks: {
-                            label: context => `Test cases: ${context.raw}`
-                        }
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            color: "#9bb7b6",
-                            precision: 0,
-                            font: { size: 13, weight: "600" }
-                        },
-                        grid: {
-                            color: "rgba(103,211,202,.14)"
-                        }
-                    },
-                    x: {
-                        ticks: { color: "#d8efed", font: { size: 13, weight: "700" } },
-                        grid: { display: false }
-                    }
-                }
-            }
-        }
-    );
+    raw.textContent = JSON.stringify(response, null, 2);
+
+  } catch(error) {
+    raw.textContent = `Evaluation failed: ${error.message}`;
+
+    document.getElementById("evaluationResultsBody").innerHTML =
+      `<tr><td colspan="7">${escapeHTML(error.message)}</td></tr>`;
+  }
 }
 
-async function loadEvaluation() {
-    const button = document.getElementById("evaluationRefresh");
-    const rawBox = document.getElementById("evaluationRawResult");
+/* ------------------------------------------
+   INITIALIZE
+------------------------------------------ */
 
-    button.disabled = true;
-    button.textContent = "Running evaluation...";
-    rawBox.textContent = "Running ESDF evaluation. Please wait...";
+async function initialize() {
+  if (!accessToken) {
+    showLogin();
+    return;
+  }
 
-    try {
-        // 1. Call the evaluation API.
-        const response = await apiRequest("/evaluation/metrics");
-
-        if (response.status !== "success") {
-            throw new Error(
-                response.message || "Evaluation API returned an unsuccessful status."
-            );
-        }
-
-        // 2. Read the nested API response.
-        const evaluation = response.evaluation;
-
-        if (!evaluation) {
-            throw new Error("The API response does not contain evaluation data.");
-        }
-
-        const metrics = evaluation.metrics;
-        const matrix = evaluation.confusion_matrix;
-
-        if (!metrics || !matrix) {
-            throw new Error(
-                "The API response is missing metrics or confusion_matrix."
-            );
-        }
-
-        // 3. Extract total test cases and confusion matrix values.
-        const total = Number(evaluation.total_test_cases);
-
-        const tp = Number(matrix.true_positive);
-        const tn = Number(matrix.true_negative);
-        const fp = Number(matrix.false_positive);
-        const fn = Number(matrix.false_negative);
-
-        // 4. Extract evaluation metrics.
-        const accuracy = Number(metrics.accuracy);
-        const precision = Number(metrics.precision);
-        const recall = Number(metrics.recall);
-        const f1 = Number(metrics.f1_score);
-
-        // 5. Validate all returned values.
-        const values = [
-            total, tp, tn, fp, fn,
-            accuracy, precision, recall, f1
-        ];
-
-        if (!values.every(Number.isFinite)) {
-            throw new Error(
-                "One or more evaluation values are missing or invalid."
-            );
-        }
-
-        if (
-            [total, tp, tn, fp, fn].some(
-                value => !Number.isInteger(value) || value < 0
-            )
-        ) {
-            throw new Error(
-                "Test counts must be non-negative whole numbers."
-            );
-        }
-
-        if (
-            [accuracy, precision, recall, f1].some(
-                value => value < 0 || value > 100
-            )
-        ) {
-            throw new Error(
-                "Evaluation metrics must be between 0 and 100."
-            );
-        }
-
-        // 6. Calculate passed and failed test cases.
-        // DENY is the positive class.
-        const passed = tp + tn;
-        const failed = fp + fn;
-
-        // 7. Confirm that the confusion matrix matches total cases.
-        if (passed + failed !== total) {
-            throw new Error(
-                `Count mismatch: total is ${total}, but confusion matrix adds up to ${passed + failed}.`
-            );
-        }
-
-        // 8. Update performance metric cards.
-        displayEvaluationValue("evalAccuracy", accuracy);
-        displayEvaluationValue("evalPrecision", precision);
-        displayEvaluationValue("evalRecall", recall);
-        displayEvaluationValue("evalF1", f1);
-
-        // 9. Update test summary cards.
-        document.getElementById("evalTotal").textContent = total;
-        document.getElementById("evalPassed").textContent = passed;
-        document.getElementById("evalFailed").textContent = failed;
-
-        // 10. Update both charts using actual API values.
-        renderEvaluationCharts(
-            {
-                accuracy: accuracy,
-                precision: precision,
-                recall: recall,
-                f1_score: f1
-            },
-            {
-                true_positive: tp,
-                true_negative: tn,
-                false_positive: fp,
-                false_negative: fn
-            }
-        );
-
-        // 11. Display the complete API response.
-        rawBox.textContent = JSON.stringify(response, null, 2);
-
-        showToast(
-            `Evaluation completed: ${passed} passed, ${failed} failed.`
-        );
-
-    } catch (error) {
-        console.error("Evaluation loading error:", error);
-
-        // Show N/A rather than displaying misleading old values.
-        document.getElementById("evalAccuracy").textContent = "N/A";
-        document.getElementById("evalPrecision").textContent = "N/A";
-        document.getElementById("evalRecall").textContent = "N/A";
-        document.getElementById("evalF1").textContent = "N/A";
-
-        document.getElementById("evalTotal").textContent = "N/A";
-        document.getElementById("evalPassed").textContent = "N/A";
-        document.getElementById("evalFailed").textContent = "N/A";
-
-        rawBox.textContent = "Evaluation error: " + error.message;
-
-        showToast(error.message, "error");
-
-    } finally {
-        button.disabled = false;
-        button.innerHTML = "↻ Run evaluation";
-    }
+  try {
+    await loadCurrentUser();
+  } catch(e) {
+    logout("Please sign in to continue.");
+  }
 }
 
-/* INITIAL DASHBOARD LOAD */
-async function loadDashboard() {
-    await Promise.all([
-        loadStats(),
-        loadPolicies(),
-        loadUsers()
-    ]);
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-    updatePolicyAdminUI();
-    loadDashboard();
-    document.getElementById("auditPageStatus").textContent =
-        "Integrity check pending";
-});
+initialize();
 </script>
 </body>
 </html>
